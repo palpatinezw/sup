@@ -1,0 +1,834 @@
+% Compilation : pdflatex B7.tex (deux fois).
+% Document autonome : texte, formules et figures TikZ modifiables.
+% Le corps du cours commence à la ligne contenant la commande de début du document.
+% Les macros TikZ de la première partie du fichier regroupent tous les dessins.
+% Les repères « Manuscrit » renvoient aux pages du manuscrit.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[provide=*,french]{babel}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,esint,array,tabularx}
+\usepackage{geometry}
+\geometry{left=15mm,right=15mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm}
+\usepackage{fancyhdr,lastpage,tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,decorations.pathmorphing,decorations.markings,patterns,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem,titlesec,needspace,hyperref}
+\hypersetup{hidelinks,pdftitle={Équations de Maxwell en régime non stationnaire},pdfsubject={Cours de physique}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize Physique B7 - Équations de Maxwell en régime non stationnaire - inspiré par les cours de Mme Mesnil}
+\fancyhead[R]{\small\thepage/\pageref{LastPage}}
+\fancyfoot[R]{\small PC-PC*}
+\renewcommand{\headrulewidth}{0pt}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.6pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\AtBeginEnvironment{center}{\setlength{\topsep}{4pt}\setlength{\partopsep}{0pt}}
+\setlist[itemize]{leftmargin=5mm,itemsep=3pt,topsep=3pt,label=\(\rightarrow\)}
+\setlist[enumerate]{leftmargin=6mm,itemsep=3pt,topsep=3pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{.4em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{.4em}{}[\titlerule]
+\titleformat{\subsubsection}{\normalsize\bfseries}{\alph{subsubsection})}{.5em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+\newtcolorbox{cadre}[1][]{enhanced,sharp corners,colback=white,colframe=black,boxrule=1.1pt,left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt,#1}
+\newif\ifinexample
+\newtcolorbox{exemple}[1][]{enhanced,breakable,before upper={\inexampletrue},lines before break=3,sharp corners,colback=white,colframe=black,boxrule=.7pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=7pt,after skip=7pt,#1}
+\tcbset{etoiles/.style={width=\dimexpr\linewidth-24mm\relax,overlay={\node[anchor=west,inner sep=0pt,font=\small] at ([xshift=2mm]frame.east) {\(#1\)};}}}
+\newcommand{\zone}[1]{\tikz[baseline=(z.base)]\node[draw,circle,inner sep=1pt,font=\scriptsize,minimum size=3.5mm](z){#1};}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\vv}{\vec v}
+\newcommand{\grad}{\overrightarrow{\mathrm{grad}}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\ux}{\vec u_x}\newcommand{\uy}{\vec u_y}\newcommand{\uz}{\vec u_z}
+\newcommand{\cste}{\mathrm{cste}}
+\newcommand{\titr}[1]{\par\ifinexample\else\Needspace{4\baselineskip}\fi\textbf{\underline{#1}}\par\nopagebreak[3]}
+\newcommand{\planpart}[2]{\par\vspace{5pt}{\bfseries #1. #2}\par}
+\newcommand{\plansub}[2]{\hspace*{7mm}{\itshape #1) #2}\par}
+\newcommand{\plansubsub}[1]{\hspace*{15mm}{\itshape #1}\par}
+\tikzset{>=Stealth,every node/.style={font=\small},flow/.style={thick,->},edge/.style={thick}}
+\newcommand{\stars}[1]{\mathord{\star}\ifnum#1>1\mkern5mu\mathord{\star}\fi\ifnum#1>2\mkern5mu\mathord{\star}\fi\ifnum#1>3\mkern5mu\mathord{\star}\fi\ifnum#1>4\mkern5mu\mathord{\star}\fi\ifnum#1>5\mkern5mu\mathord{\star}\fi\ifnum#1>6\mkern5mu\mathord{\star}\fi}
+\newenvironment{result}[1][4]{\begin{cadre}[etoiles={\stars{#1}}]}{\end{cadre}}
+\newcommand{\vj}{\vec j}\newcommand{\vE}{\vec E}\newcommand{\vB}{\vec B}
+\newcommand{\vPi}{\vec\Pi}\newcommand{\rot}{\overrightarrow{\mathrm{rot}}}
+\newcommand{\divg}{\operatorname{div}}\newcommand{\sy}{\operatorname{sym}}
+\newcommand{\D}{\mathcal D}\newcommand{\R}{\mathcal R}
+\newcommand{\fig}[1]{\begin{center}#1\end{center}}
+\definecolor{charge}{RGB}{155,50,165}
+\definecolor{current}{RGB}{195,40,45}
+\tikzset{arr/.style={thick,->},cur/.style={current,thick,->},el/.style={charge,thick,->},mag/.style={green!50!black,thick,->},pt/.style={circle,fill,inner sep=1.2pt},plane/.style={blue!55!black,thin}}
+\tikzset{arr/.style={thick,->},cur/.style={red!75!black,thick,->},el/.style={purple,thick,->},pt/.style={circle,fill,inner sep=1.1pt},plane/.style={blue!60!black,thin},field/.style={red!75!black,thick,postaction={decorate},decoration={markings,mark=at position .6 with {\arrow{Stealth}}}}}
+\newcommand{\ur}{\vec u_r}\newcommand{\ut}{\vec u_\theta}\newcommand{\uphi}{\vec u_\varphi}
+\newcommand{\eps}{\varepsilon_0}\newcommand{\E}{\vec E}\newcommand{\dS}{\dd\vec S}\newcommand{\dM}{\dd\vec M}
+\newcommand{\examtitle}[1]{\textbf{#1}\par\nobreak}
+
+\newcommand{\vzero}{\vec 0}
+\newcommand{\fle}[1]{\overrightarrow{#1}}
+\newcommand{\remaq}{\par\textbf{Remarque :} }
+\newcommand{\bmath}[1]{\begin{cadre}\[#1\]\end{cadre}}
+\newcommand{\betoile}[2]{\begin{result}[#1]\[#2\]\end{result}}
+\newcommand{\planP}[2]{\planpart{#1}{\nameref{#2}}}
+\newcommand{\planS}[2]{\plansub{#1}{\nameref{#2}}}
+\newcommand{\planSS}[2]{\plansubsub{#1) \nameref{#2}}}
+\newcommand{\deuxcol}[3]{\par\noindent
+  \begin{minipage}[c]{#1\linewidth}\centering #2\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-6mm\relax}#3\end{minipage}\par}
+\newcommand{\unite}[1]{\,\mathrm{#1}}
+\definecolor{rougechamp}{RGB}{169,41,48}
+\definecolor{violetel}{RGB}{126,50,148}
+\definecolor{bleurep}{RGB}{42,76,144}
+\definecolor{vertcour}{RGB}{29,112,72}
+\tikzset{fleche/.style={semithick,-{Stealth[length=2.15mm,width=1.65mm]}},
+ courant/.style={fleche,vertcour}, champ/.style={fleche,rougechamp},
+ electron/.style={fleche,violetel},
+ cote/.style={thin,{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}},
+ pet/.style={font=\small,inner sep=1.6pt}}
+% Notations et dessins vectoriels. Seuls les appels aux figures se trouvent dans le corps.
+\newcommand{\B}{\vB}\newcommand{\A}{\vec A}\newcommand{\Cc}{\mathcal C}
+\newcommand{\dsurf}{\dd^2\vec S}\newcommand{\dtau}{\dd^3\tau}
+\newcommand{\js}{\vec j_s}\newcommand{\nn}{\vec n_{1\to2}}\newcommand{\iiu}{\mathrm j}
+\newcommand{\FermE}{\oiint_{\Sigma}\E\cdot\dsurf}
+\newcommand{\circE}{\oint_{\Cc}\E\cdot\dM}
+\newcommand{\circB}{\oint_{\Cc}\B\cdot\dM}
+\newcommand{\petittitre}[1]{\par\ifinexample\else\Needspace{3.8\baselineskip}\fi\textbf{#1}\par\nopagebreak[4]}
+\newcommand{\numr}[1]{\protect\zone{#1}}
+\newcommand{\coursfigure}[1]{\begin{center}#1\end{center}}
+\tikzset{Bline/.style={thick,black!85},norm/.style={fleche,vertcour},surf/.style={draw=violetel,fill=violetel!6},cv/.style={draw=black!75,semithick},slim/.style={every node/.style={font=\footnotesize,inner sep=1.5pt}}}
+% Surface fermée : à chaque paramètre, la normale est calculée à partir de la tangente.
+\newcommand{\surfacefermee}{\begin{tikzpicture}[scale=.83,slim]
+\def\rr{1+.115*cos(3*\a+15)+.07*sin(2*\a)}
+\draw[Bline] plot[domain=0:360,samples=130,variable=\a,smooth cycle] ({1.6*(\rr)*cos(\a)},{.84*(\rr)*sin(\a)});
+\foreach \a in {2,32,63,97,128,165,203,235,272,310,337}{
+\pgfmathsetmacro{\rp}{-.345*sin(3*\a+15)+.14*cos(2*\a)}
+\pgfmathsetmacro{\nx}{.84*((\rp)*sin(\a)+(\rr)*cos(\a))}
+\pgfmathsetmacro{\ny}{-1.6*((\rp)*cos(\a)-(\rr)*sin(\a))}
+\pgfmathsetmacro{\len}{veclen(\nx,\ny)}
+\draw[norm] ({1.6*(\rr)*cos(\a)},{.84*(\rr)*sin(\a)}) -- ++({.40*\nx/\len},{.40*\ny/\len});}
+\node at (.05,.09) {$\Sigma$};\end{tikzpicture}}
+% Calotte sur un contour orienté ; normales à la courbe méridienne.
+\newcommand{\calotte}{\begin{tikzpicture}[scale=.8,slim]
+\draw[surf,semithick] (-1.6,0) arc[start angle=180,end angle=0,x radius=1.6,y radius=1.18] arc[start angle=0,end angle=-180,x radius=1.6,y radius=.31];
+\draw[gray,dashed] (-1.6,0) arc[start angle=180,end angle=0,x radius=1.6,y radius=.31];
+\draw[black,thick,-{Stealth[length=2mm]}] (-1.6,0) arc[start angle=180,end angle=289,x radius=1.6,y radius=.31];
+\draw[black,thick] ({1.6*cos(289)},{.31*sin(289)}) arc[start angle=289,end angle=360,x radius=1.6,y radius=.31];
+\foreach \a in {38,79,123}{\pgfmathsetmacro{\angleN}{atan2(1.6*sin(\a),1.18*cos(\a))}\draw[fleche,violetel] ({1.6*cos(\a)},{1.18*sin(\a)}) -- ++(\angleN:.47);}
+\node[violetel,above right] at (1.59,1.00){$\vec n$};\node[violetel] at (.23,.66){$\Sigma$};\node[below right] at (1.51,-.14){$\Cc$};\end{tikzpicture}}
+% Les spires et les extrémités ont la même projection elliptique.
+\newcommand{\bobine}[1]{\begin{tikzpicture}[scale=.83,slim]
+\def\rx{.235}\def\ry{.53}
+\draw[cv](-1.35,-\ry)--(1.25,-\ry) (-1.35,\ry)--(1.25,\ry);
+\ifnum#1=0
+  \foreach \x in {-1.35,1.25}{\draw[cv] (\x,0) ellipse[x radius=\rx,y radius=\ry];}
+\else
+  \foreach \y in {-\ry,\ry}{\draw[dashed](-1.79,\y)--(-1.35,\y) (1.25,\y)--(1.68,\y);}
+  \foreach \x in {-1.35,1.25}{\draw[dashed] (\x,0) ellipse[x radius=\rx,y radius=\ry];}
+  \draw[fleche] (1.59,0)--(2.15,0) node[right]{$z$};
+\fi
+\foreach \x in {-1.00,-.63,-.26,.11,.48,.85}{
+  \draw[rougechamp,semithick] (\x,\ry) arc[start angle=90,end angle=270,x radius=\rx,y radius=\ry];}
+\foreach \x in {-.63,.48}{
+  \draw[rougechamp,semithick,-{Stealth[length=1.65mm,width=1.18mm]}]
+    ({\x+\rx*cos(142)},{\ry*sin(142)}) arc[start angle=142,end angle=202,x radius=\rx,y radius=\ry];}
+\ifnum#1=0\node[rougechamp,above] at (.04,.62){$i(t)$};\else\node[rougechamp,above] at (.04,.62){$n,\ i(t)$};\fi\end{tikzpicture}}
+\newcommand{\circuitsinduits}{\begin{tikzpicture}[scale=.78,slim]
+\draw[fill=violetel!6,draw=violetel] (-1.45,-.03) .. controls (-.94,1.54) and (.95,1.25)..(1.37,.17) .. controls (.78,-.63) and (-.76,-.65)..cycle;
+\draw[Bline](-1.45,-.03) .. controls (-.87,-.69) and (.92,-.61)..(1.37,.17) .. controls (.69,.87) and (-.80,.70)..cycle;
+\draw[fleche,rougechamp](-.72,-.37)..controls (-.46,-.46) and (-.26,-.46)..(-.03,-.45) node[below]{$i$};
+\draw[fleche,violetel](-.69,.85)--(-.89,1.24);\draw[fleche,violetel](.13,1.00)--(.15,1.41);
+\node at (0,.23){$\Sigma$};\node at (-1.35,-.47){$\Cc$};
+\node at (2.12,.17){$\Longleftrightarrow$};
+\draw[Bline](3.34,-.38)..controls (2.23,-.17) and (2.88,.75)..(4.09,.73)..controls (5.95,.76) and (6.02,-.26)..(4.33,-.38);
+\draw[fleche,rougechamp](4.58,-.34)..controls(4.81,-.32)and(5.04,-.26)..(5.21,-.18) node[below right]{$i$};
+\draw[Bline](3.34,-.38)--(3.57,-.38) (4.11,-.38)--(4.33,-.38);
+\draw[Bline](3.84,-.38) circle (.27);\draw[fleche,rougechamp](3.34,-.93)--(4.32,-.93) node[midway,below]{$e(t)$};\end{tikzpicture}}
+\newcommand{\spireaimant}{\begin{tikzpicture}[scale=.79,slim]
+\draw[black!55,densely dashed](-.22,0)--(3.37,0);
+\draw[fill=black!6](-.38,-.16) rectangle (.23,.16);
+\draw[dashed,bleurep](0,0)--(2.28,1.03) (0,0)--(2.28,-1.03);
+\draw[dashed,bleurep](2.28,-1.03) arc[start angle=-24.34,end angle=24.34,radius=2.502];
+\draw[Bline](2.28,0) ellipse[x radius=.28,y radius=1.03];
+\draw[fleche,bleurep](0,0)--(.86,0);\node[bleurep] at (.01,.44){$\vec{\mathcal M}$};
+\fill(0,0)circle(1.6pt);\node[below] at (-.04,-.20){$O$};
+\foreach \a in {-13,17}{\draw[norm] (\a:2.502)--(\a:2.94) node[right]{$\vec n$};}
+\draw[fleche,rougechamp](2.06,-.62) arc[start angle=217,end angle=257,x radius=.28,y radius=1.03];
+\node[right,rougechamp] at (2.56,-.93){$i_{\mathrm{ind}}$};\end{tikzpicture}}
+\newcommand{\interface}{\begin{tikzpicture}[scale=.78,slim]
+\coordinate (P) at (0,0); % Tangente et normale forment un repère orthonormé en M.
+\draw[Bline](-1.50,-1.02)..controls(-.96,-.85) and (-.37,-.31)..(P)..controls(.37,.31) and (.91,.72)..(1.58,.85);
+\begin{scope}[rotate=40]
+\draw[norm] (P)--(0,1.03) node[above left]{$\nn$};
+\draw[thin,vertcour] (0,.13)--(.13,.13)--(.13,0);
+\fill(P) circle(1.35pt);\fill(0,.27) circle(1.35pt);\fill(0,-.27) circle(1.35pt);
+\end{scope}
+\node[anchor=east] at (-.21,.24){$M^+$};
+\node[anchor=west] at (.28,-.23){$M^-$};
+\node at (-1.20,.73){\zone{2}};\node at (1.28,-.48){\zone{1}};
+\end{tikzpicture}}
+% Surface fermée entourant uniquement l'armature supérieure.
+\newcommand{\condensateurSigma}{\begin{tikzpicture}[scale=.76,slim]
+\def\aS{1.50}\def\bS{.43}\def\yS{.51}
+\draw[cv](-1.02,.47)--(1.02,.47) (-1.02,-.50)--(1.02,-.50);
+\draw[cv](0,.47)--(0,1.71) (0,-.50)--(0,-1.23);
+\foreach \x in {-.68,-.25,.25,.68}{\draw[fleche,violetel](\x,.40)--(\x,-.39);}
+\draw[vertcour,semithick,dash pattern=on 3pt off 2pt](0,\yS) ellipse[x radius=\aS,y radius=\bS];
+% Normale à l'ellipse : (cos(a)/aS, sin(a)/bS), dans le sens sortant.
+\foreach \a in {40,142,180,215,327}{
+  \pgfmathsetmacro{\na}{atan2(\aS*sin(\a),\bS*cos(\a))}
+  \draw[vertcour,thick,-{Stealth[length=2.4mm,width=1.65mm]}]
+    ({\aS*cos(\a)},{\yS+\bS*sin(\a)})--++(\na:.65);}
+\draw[champ] (0,1.59)--(0,1.06);
+\node[rougechamp,anchor=east] at (-.10,1.49){$i(t)$};
+\node[anchor=west] at (1.79,.49){$Q(t)$};
+\node[anchor=west] at (1.79,-.56){$-Q(t)$};
+\node[vertcour] at (-1.94,.99){$\Sigma$};
+\end{tikzpicture}}
+\newcommand{\capacite}[1]{\ifnum#1=2\relax\condensateurSigma\else\begin{tikzpicture}[scale=.75,slim]
+\ifnum#1=0 \draw[cv](0,.37) ellipse[x radius=1,y radius=.15];\draw[cv](0,-.38) ellipse[x radius=1,y radius=.15];\else
+\draw[cv](-1,.37)--(1,.37) (-1,-.38)--(1,-.38);\fi
+\draw[cv](0,.37)--(0,1.42) (0,-.38)--(0,-1.30);
+\draw[fleche,rougechamp](0,1.29)--(0,.81) node[midway,right]{$i(t)$};
+\ifnum#1=0 \draw[fleche,rougechamp](0,-.66)--(0,-1.17) node[midway,right]{$i(t)$};\fi
+\node[right] at (1.05,.4){$Q(t)$};\node[right] at (1.05,-.42){$-Q(t)$};
+\ifnum#1=1 \draw[fleche,violetel] (-1.37,-.40)--(-1.37,.41) node[midway,left]{$V(t)$};
+\draw[fleche,bleurep](.40,.27)--(.40,-.28) node[midway,right]{$\E$};\fi
+\end{tikzpicture}\fi}
+% Exemples de discontinuités et de régimes quasi-stationnaires.
+\newcommand{\chargesplan}{\begin{tikzpicture}[scale=.70,slim]
+\draw[Bline](-1.63,0)--(1.63,0);\foreach \x in {-1.28,-.85,-.42,0,.42,.85,1.28}{\draw[violetel] (\x-.075,0)--(\x+.075,0) (\x,-.075)--(\x,.075);}
+\draw[fleche,bleurep](0,.04)--(0,1.0);\draw[fleche,bleurep](0,-.04)--(0,-1.0);
+\node[right] at (.21,.72){$\dfrac{\sigma}{2\eps}$};\node[right] at (.21,-.74){$-\dfrac{\sigma}{2\eps}$};\node[below left,violetel] at (-1.10,-.04){$\sigma$};\end{tikzpicture}}
+\newcommand{\chargessphere}{\begin{tikzpicture}[scale=.73,slim]
+\draw[thick,violetel](0,0) circle (.84);
+\draw[fleche,bleurep](0:.84)--(0:1.75) node[right]{$\dfrac{\sigma}{\eps}\ur$};
+\node at (0,0){$\E=\vzero$};\node[violetel] at (-.93,.7){$\sigma$};
+\end{tikzpicture}}
+\newcommand{\chargescyl}{\begin{tikzpicture}[scale=.74,slim]
+\draw[violetel,thick](-.81,-.74)--(-.81,.69) (.81,-.74)--(.81,.69);
+\draw[violetel,thick](0,.69) ellipse[x radius=.81,y radius=.20];\draw[violetel,thick](-.81,-.74) arc[start angle=180,end angle=360,x radius=.81,y radius=.2];\draw[violetel,dashed](-.81,-.74) arc[start angle=180,end angle=0,x radius=.81,y radius=.20];
+\node at (0,.05){$\E=\vzero$};\node[violetel,left] at (-.83,-.31){$\sigma$};
+\draw[fleche,bleurep](.81,0)--(1.63,0) node[right]{$\dfrac{\sigma}{\eps}\ur$};
+\end{tikzpicture}}
+\newcommand{\solenappes}{\begin{tikzpicture}[scale=.81,slim]
+\foreach \y in {-.57,.57}{\draw[Bline](-1.7,\y)--(1.7,\y);\draw[dashed](-2.08,\y)--(-1.70,\y) (1.70,\y)--(2.08,\y);}
+\foreach \x in {-1.49,-1,-.50,0,.50,1,1.49}{
+\draw[fill=white,violetel](\x,.57) circle (.105);\fill[violetel](\x,.57) circle (.038);
+\draw[fill=white,violetel](\x,-.57) circle (.105);\draw[violetel](\x-.061,-.631)--(\x+.061,-.509) (\x-.061,-.509)--(\x+.061,-.631);}
+\draw[norm](.55,.57)--(.55,1.15) node[above]{$\vec n$};
+\draw[fleche,bleurep](-.83,0)--(.93,0) node[midway,above]{$\B_{\rm int}$};
+\node[left] at (-.38,1.02){$\B_{\rm ext}=\vzero$};\end{tikzpicture}}
+% Distribution et observateur. 0 : potentiels ; 1 : distance D ; 2 : rappels d'échelles.
+\newcommand{\sources}[1]{\begin{tikzpicture}[slim,scale=.77]
+\draw[draw=violetel,fill=violetel!4,semithick](-1.43,-.25)..controls(-1.61,.36) and (-1.15,.85)..(-.64,.76)..controls(-.09,.65) and (.25,.94)..(.61,.55)..controls(1.16,-.05) and (.55,-.84)..(.02,-.72)..controls(-.51,-.65) and (-1.02,-.97)..cycle;
+\node[violetel] at (-1.18,.88){$\D$};\coordinate(P) at (.07,.10);\coordinate(M) at (2.79,1.06);
+\fill(P) circle(1.5pt) node[above left]{$P$};\fill(M) circle(1.5pt) node[above right]{$M$};
+% Les deux densités sont légendées à l'extérieur ; le trait aboutit au point source P.
+\draw[thin,black!55] (P)--(.07,-.55)--(1.02,-.55);
+\node[anchor=west,font=\footnotesize,inner sep=1.5pt] at (1.07,-.55){$\rho(P,t),\quad\vj(P,t)$};
+\draw[thin,densely dashed](P)--(M);
+\ifnum#1=0\else\draw[cote] ( .18,-.12)--(2.87,.82) node[midway,below right]{$D$};\node[below right] at (M){$\E,\,\B$};\fi\end{tikzpicture}}
+\newcommand{\filinfini}{\begin{tikzpicture}[slim,scale=.75]
+\draw[cv](-.12,-1.14)--(-.12,1.12) (.12,-1.14)--(.12,1.12);
+\draw[courant] (0,.17)--(0,.94) node[above right]{$i(t)$};
+\draw[bleurep] (0,-.17) ellipse[x radius=.92,y radius=.24];
+\draw[fleche,bleurep](-.92,-.17) arc[start angle=180,end angle=285,x radius=.92,y radius=.24];
+\end{tikzpicture}}
+\newcommand{\bouleQ}{\begin{tikzpicture}[slim,scale=.7]\draw[violetel,thick](0,0) circle(.83);\node[violetel] at (-.11,.27){$Q(t)$};\draw[fleche,bleurep](0,0)--(-52:.82) node[midway,right]{$R$};\end{tikzpicture}}
+\newcommand{\cuivre}{\begin{tikzpicture}[slim,scale=.77]
+\draw[Bline](-1.4,.51)--(1.15,.51) (-1.4,-.51)--(1.15,-.51);
+\draw[Bline] (1.15,0) ellipse[x radius=.18,y radius=.51];\draw[Bline](-1.40,.51) arc[start angle=90,end angle=270,x radius=.18,y radius=.51];
+\draw[fleche,rougechamp](-2.19,0)--(-1.63,0) node[midway,above]{$i(t)$};\draw[fleche,rougechamp](1.48,0)--(2.03,0);\end{tikzpicture}}
+\newcommand{\deuxsections}{\begin{tikzpicture}[slim,scale=.77]
+\draw[fill=violetel!39,thick,draw=violetel] (0,0)circle(.65);\node[below,align=center] at (0,-.80){$50\,\mathrm{Hz}$};
+\draw[fill=violetel!39,thick,draw=violetel] (3.15,0)circle(.65);\draw[fill=white,draw=violetel] (3.15,0)circle(.50);\node[below] at (3.15,-.80){Haute fréquence};\end{tikzpicture}}
+\newcommand{\demiespace}{\begin{tikzpicture}[slim,scale=.80]
+\fill[bleurep!8] (0,-1.05) rectangle (2.0,1.07);\draw[semithick] (0,-1.09)--(0,1.19);
+\draw[fleche] (0,0)--(2.43,0) node[right]{$z$};\draw[fleche] (0,0)--(0,1.48) node[above]{$x$};
+\draw[fill=white](0,0)circle(.09);\fill(0,0)circle(.035);
+\node[below left] at (-.06,-.03){$y$};\node[below right] at (.03,-.07){$O$};
+\node at (-.75,.79){Vide};\node at (1.11,.8){Conducteur};
+\draw[fleche,rougechamp](.16,.22)--(.16,.76);
+\end{tikzpicture}}
+% Profil instantané : échelles choisies pour reproduire le croquis d'oscillation amortie.
+\newcommand{\profilcourant}{\begin{tikzpicture}[slim,x=1.03cm,y=1cm]
+\draw[fleche](-.28,0)--(6.65,0) node[right]{$z$};\draw[fleche](0,-1.25)--(0,1.48);
+\node[rougechamp,left] at (0,.97){$j_0$};
+\draw[violetel,dashed] plot[smooth,domain=0:6.25,samples=90](\x,{1.14*exp(-.38*\x)}) ;
+\draw[violetel,dashed] plot[smooth,domain=0:6.25,samples=90](\x,{-1.14*exp(-.38*\x)}) ;
+\draw[rougechamp,thick] plot[smooth,domain=0:6.25,samples=220](\x,{1.14*exp(-.38*\x)*cos(132*\x-38)});
+\draw[cote,violetel](0,-1.42)--(2.63,-1.42) node[midway,below]{$\delta$};\end{tikzpicture}}
+\raggedbottom
+\begin{document}
+{\raggedright\fontsize{27}{31}\selectfont\bfseries Équations de Maxwell \mbox{en régime non stationnaire}\par}
+{\setlength{\parskip}{1.2pt}
+\planP{I}{p:int}\planS{1}{s:flux}\planS{2}{s:gauss}\planS{3}{s:faraday}\planS{4}{s:amp}
+\planP{II}{p:pass}\planS{1}{s:passE}\planS{2}{s:passB}
+\planP{III}{p:pot}\planS{1}{s:exist}\planS{2}{s:sym}\planS{3}{s:ret}
+\planP{IV}{p:arqs}\planS{1}{s:prop}\planS{2}{s:valid}\planS{3}{s:mag}
+\planSS{a}{ss:emq}\planSS{b}{ss:charge}\planSS{c}{ss:energie}\planSS{d}{ss:champs}
+\planS{4}{s:elec}
+\planP{V}{p:peau}\planS{1}{s:diff}\planS{2}{s:demi}\planS{3}{s:epaisseur}}
+\smallskip
+
+% Manuscrit, pages 1 et 2.
+La distribution \(\D=\{\rho(P,t),\,\vj(P,t)\}\) est caractérisée par deux grandeurs couplées. Elles vérifient la loi de conservation de la charge :
+\[
+ \pd{\rho}{t}+\divg\vj=0.
+\]
+Les champs \(\E(M,t)\) et \(\B(M,t)\) créés par cette distribution sont eux aussi couplés.
+
+\textbf{Différences entre le régime stationnaire et le régime non stationnaire.}
+Les équations \(\divg\E=\rho/\eps\) et \(\divg\B=0\) sont inchangées. Les deux équations suivantes diffèrent de celles du régime stationnaire :
+\[
+ \rot\E=-\pd{\B}{t},\qquad
+ \rot\B=\mu_0\vj+\frac{1}{c^2}\pd{\E}{t}.
+\]
+
+\section{Formes intégrales des équations de Maxwell}\label{p:int}
+\[
+\begin{aligned}
+\divg\E&=\frac{\rho}{\eps} & &\longrightarrow\quad\text{Théorème de Gauss}\\
+\divg\B&=0 & &\longrightarrow\quad\text{Champ magnétique à flux conservatif}\\
+\rot\E&=-\pd{\B}{t} & &\longrightarrow\quad\text{Loi de Faraday}\\
+\rot\B&=\mu_0\vj+\frac1{c^2}\pd{\E}{t} & &\longrightarrow\quad\text{Théorème d'Ampère généralisé}
+\end{aligned}
+\]
+\subsection{Conservation du flux magnétique}\label{s:flux}
+L'équation \(\divg\B=0\) traduit le fait que \(\B\) est à flux conservatif.
+\begin{cadre}En régime variable, \(\B\) est à flux conservatif. On retrouve toutes les propriétés du régime stationnaire.\end{cadre}
+% Manuscrit, pages 3 et 4.
+\begin{cadre}
+\begin{enumerate}
+\item Le flux de \(\B\) est conservé à travers toute section d'un tube de champ.
+\item Le flux du champ \(\B\) à travers toute surface fermée est nul.
+\item Si les lignes de champ de \(\B\) s'écartent, \(\lVert\B\rVert\) diminue. Si elles se rapprochent, \(\lVert\B\rVert\) augmente.
+\item Le flux \(\displaystyle\iint_\Sigma\B\cdot\dsurf\) est le même pour toutes les surfaces \(\Sigma\) qui s'appuient sur le même contour \(\Cc\).
+\end{enumerate}
+\end{cadre}
+\subsection{Théorème de Gauss}\label{s:gauss}
+\deuxcol{.28}{\surfacefermee}{On a \(\displaystyle\divg\E=\frac{\rho}{\eps}\). La surface fermée \(\Sigma\) est orientée vers l'extérieur.}
+\[
+ \FermE=\iiint_V\divg\E\,\dtau
+ =\frac1{\eps}\iiint_V\rho(P,t)\,\dtau.
+\]
+\bmath{\FermE=\frac{Q_{\rm int}}{\eps}.}
+\begin{result}[4]En régime variable, le théorème de Gauss reste valable.\end{result}
+
+% Manuscrit, pages 5 à 8.
+\subsection{Loi de Faraday}\label{s:faraday}
+\[
+ \rot\E=-\pd{\B}{t}.
+\]
+En régime variable, \(\E\) n'est plus à circulation conservative. On ne peut plus utiliser la relation \(\E=-\grad V\).
+\deuxcol{.30}{\calotte}{Le théorème de Stokes donne
+\[
+ \circE=\iint_\Sigma\rot\E\cdot\dsurf.
+\]}
+\begin{cadre}
+\textbf{Loi de Faraday}
+\[\circE=\iint_\Sigma-\pd{\B}{t}\cdot\dsurf.\]
+\end{cadre}
+Si le contour \(\Cc\) est fixe et indéformable, il est indépendant du temps. On a alors
+\[
+ \circE=-\pd{}{t}\iint_\Sigma\B\cdot\dsurf.
+\]
+\begin{cadre}
+\textbf{Loi de Faraday pour un contour \(\Cc\) fixe et indéformable}
+\[\circE=-\pd{\Phi_{B,\Sigma}}{t}.\]
+\end{cadre}
+\petittitre{Remarques :}
+\begin{enumerate}
+\item Cette loi permet de calculer \(\E\) lorsque \(\B\) est connu.
+\begin{exemple}\examtitle{Exemple}
+\deuxcol{.30}{\bobine{0}}{On considère un solénoïde parcouru par un courant \(i(t)\). Cf. exercice de cours 2.}
+\end{exemple}
+\item C'est la même loi de Faraday qu'en induction.
+\begin{result}[5]
+\textbf{Rappel de première année :} le circuit filiforme \(\Cc\) est fermé et le flux \(\Phi_B(t)\) est non nul.
+\coursfigure{\circuitsinduits}
+\[\boxed{e(t)=-\frac{\dd\Phi_{B,\Sigma}}{\dd t}.}\]
+\end{result}
+\item[]\stepcounter{enumi}
+\begin{exemple}[overlay unbroken and first={\node[anchor=base east,inner sep=0pt,font=\normalfont\normalsize]
+  at ([xshift=-\labelsep,yshift=-16pt]frame.north west) {\theenumi.};}]
+\examtitle{Exercice classique}
+\deuxcol{.32}{\spireaimant}{\[
+ i_{\rm ind}=\frac{e_{\rm ind}}{R},\qquad
+ e_{\rm ind}=-\frac{\dd\Phi_{\Sigma,B}}{\dd t}.
+\]}
+On choisit pour \(\Sigma\) une portion de sphère centrée en \(O\), où se trouve l'aimant. Le champ \(\B\) créé par \(\vec{\mathcal M}\) s'exprime dans la base \((\ur,\ut)\). Pour cette surface, \(\vec n=\ur\).
+\end{exemple}
+\end{enumerate}
+
+% Manuscrit, pages 8 à 11.
+\subsection{Théorème d'Ampère généralisé}\label{s:amp}
+\[
+ \rot\B=\mu_0\vj+\frac1{c^2}\pd{\E}{t}.
+\]
+\deuxcol{.29}{\calotte}{\[
+\begin{aligned}
+ \circB&=\iint_\Sigma\rot\B\cdot\dsurf\\
+ &=\mu_0\iint_\Sigma\vj\cdot\dsurf+
+ \frac1{c^2}\iint_\Sigma\pd{\E}{t}\cdot\dsurf .
+\end{aligned}\]}
+\begin{result}[5]
+\[\circB=\underbrace{\mu_0\iint_\Sigma\vj\cdot\dsurf}_{\text{vrai courant}}
++\underbrace{\frac1{c^2}\iint_\Sigma\pd{\E}{t}\cdot\dsurf}_{\text{courant de déplacement}}.\]
+\end{result}
+Si \(\Cc\) est fixe et indéformable et que \(\Sigma\) l'est aussi, alors
+\[
+ \iint_\Sigma\pd{\E}{t}\cdot\dsurf=\pd{}{t}\iint_\Sigma\E\cdot\dsurf.
+\]
+\begin{result}[7]
+En régime variable, le théorème d'Ampère n'est plus valable sous sa forme stationnaire. Il doit être remplacé par le théorème d'Ampère généralisé, qui ajoute le terme du courant de déplacement.
+\end{result}
+\petittitre{Remarques :}
+\begin{enumerate}
+\item Pour le théorème d'Ampère en magnétostatique, la quantité
+\[\iint_\Sigma\vj\cdot\dsurf=I_{\rm enlac\acute e}\]
+ne dépend pas du choix de \(\Sigma\). Contrairement à ce qui se passe en régime stationnaire, \(\iint_\Sigma\vj\cdot\dsurf\) dépend de \(\Sigma\) en régime variable, car \(\vj\) n'est plus à flux conservatif. De même, \(\frac1{c^2}\iint_\Sigma\pd{\E}{t}\cdot\dsurf\) dépend de \(\Sigma\). Leur somme ne dépend pas de \(\Sigma\) : elle ne dépend que du contour.
+\item Cette loi permet de calculer \(\B\) lorsque le champ variable \(\E\) est connu.
+\begin{exemple}\examtitle{Exemple}
+\deuxcol{.31}{\capacite{0}}{On considère un condensateur plan en régime variable. Cf. exercice de cours 3.}
+\end{exemple}
+\end{enumerate}
+% Manuscrit, pages 11 à 15.
+\section{Relations de passage à la traversée d'une distribution surfacique (HP)}\label{p:pass}
+Dans le cas d'une distribution surfacique de charge ou de courant, le champ \(\E\) ou \(\B\) n'est pas défini sur la surface. Les discontinuités de ces champs viennent de la modélisation : on ne peut pas se placer à l'échelle mésoscopique au niveau de la surface.
+
+\subsection{Pour le champ électrique}\label{s:passE}
+\deuxcol{.31}{\interface}{La distribution \(\D\) est caractérisée par \(\sigma(P,t)\) et \(j_s(P,t)\).}
+\bmath{\vec E_2(M^+,t)-\vec E_1(M^-,t)=\frac{\sigma(M,t)}{\eps}\,\nn.}
+\begin{cadre}
+\[\begin{aligned}
+ \vec E_{2,\rm tan}(M^+,t)&=\vec E_{1,\rm tan}(M^-,t)
+ &&\longrightarrow\ \text{continuité de }\vec E_{\rm tan},\\[3pt]
+ \vec E_{2,n}(M^+,t)-\vec E_{1,n}(M^-,t)&=\frac{\sigma}{\eps}\,\nn
+ &&\longrightarrow\ \text{discontinuité de }\vec E_n .
+\end{aligned}\]
+\end{cadre}
+\begin{exemple}\examtitle{Exemples en régime stationnaire}
+\deuxcol{.41}{\chargesplan}{On considère un plan chargé avec une densité surfacique \(\sigma\).}
+\deuxcol{.41}{\chargessphere}{Pour la sphère, si \(r>R\), alors \(E_r(r)\propto 1/r^2\).}
+\deuxcol{.41}{\chargescyl}{Pour le cylindre, si \(r>R\), alors \(E_r(r)\propto 1/r\).}
+\end{exemple}
+
+\subsection{Pour le champ magnétique}\label{s:passB}
+\deuxcol{.31}{\interface}{La distribution \(\D\) est caractérisée par \(\sigma(P,t)\) et \(j_s(P,t)\).}
+\bmath{\vec B_2(M^+,t)-\vec B_1(M^-,t)=\mu_0\js(M,t)\wedge\nn.}
+\begin{cadre}
+\[\begin{aligned}
+ \vec B_{2,n}(M^+,t)&=\vec B_{1,n}(M^-,t)
+ &&\longrightarrow\ \text{continuité de }\vec B_n,\\[3pt]
+ \vec B_{2,\rm tan}(M^+,t)-\vec B_{1,\rm tan}(M^-,t)&=\mu_0\js(M,t)\wedge\nn
+ &&\longrightarrow\ \text{discontinuité de }\vec B_{\rm tan}.
+\end{aligned}\]
+\end{cadre}
+\begin{exemple}\examtitle{Exemple : solénoïde long en magnétostatique}
+\deuxcol{.34}{\solenappes}{À l'extérieur, \(\B=\vzero\). À l'intérieur, \(\B=\mu_0 j_s\uz\). La relation de passage donne}
+\[\vzero-\mu_0j_s\uz=\mu_0\js\wedge\underbrace{\ur}_{=\vec n}
+=\mu_0 j_s\ut\wedge\ur.\]
+\end{exemple}
+Cf. polycopié pour les démonstrations.
+% Manuscrit, pages 15 et 16.
+\section{Potentiels vecteur et scalaire (HP)}\label{p:pot}
+\subsection{Existence des potentiels}\label{s:exist}
+En régime variable, on a encore \(\divg\B=0\).
+\begin{cadre}Il existe un potentiel vecteur \(\A(M,t)\) tel que
+\[\B(M,t)=\rot\A.\]\end{cadre}
+Or \(\rot\E=-\partial\B/\partial t\). On a donc
+\[
+ \rot\E=-\pd{}{t}\rot\A,\qquad
+ \rot\!\left(\E+\pd{\A}{t}\right)=\vzero.
+\]
+Le champ \(\E+\partial\A/\partial t\) est à circulation conservative. Il existe donc un potentiel scalaire \(V(M,t)\) tel que
+\[\E+\pd{\A}{t}=-\grad V.\]
+\bmath{\E=-\grad V-\pd{\A}{t}.}
+\petittitre{Remarques :}
+\begin{enumerate}
+\item En régime variable, on ne peut plus écrire \(\E=-\grad V\).
+\item En régime variable, \(\E\) et \(\B\) sont couplés par \(\A\).
+\end{enumerate}
+
+% Manuscrit, pages 16 et 17.
+\clearpage
+\subsection{Propriétés de symétrie des potentiels}\label{s:sym}
+\[
+ \B=\rot\A\qquad\text{\zone{1}}\qquad\qquad
+ \E=-\grad V-\pd{\A}{t}\qquad\text{\zone{2}}
+\]
+Soit \(\Pi\) un plan de symétrie de \(\D=\{\rho(P,t),\vj(P,t)\}\). D'après le chapitre B2 :
+\begin{itemize}[topsep=2pt,parsep=0pt,itemsep=2pt]
+\item \(\Pi\) est un plan de symétrie de \(\E\) ;
+\item \(\Pi\) est un plan d'antisymétrie de \(\B\).
+\end{itemize}
+D'après la relation \zone{1}, \(\Pi\) est un plan de symétrie de \(\A\) ; d'après la relation \zone{2}, c'est un plan de symétrie de \(V\).
+
+De même, si \(\Pi'\) est un plan d'antisymétrie de \(\D\), c'est un plan d'antisymétrie pour \(\A\) et pour \(V\).
+
+\remaq En toute rigueur, il faut tenir compte de la constante de référence pour les potentiels.
+
+% Manuscrit, pages 17 à 21.
+\subsection{Potentiels retardés}\label{s:ret}
+\deuxcol{.33}{\sources{0}}{Il existe une infinité de potentiels \(\A(M,t)\) et \(V(M,t)\). On choisit \(\A\) et \(V\) de sorte qu'ils vérifient la relation suivante.}
+\begin{cadre}\textbf{Jauge de Lorenz}
+\[\divg\A+\frac{1}{c^2}\pd{V}{t}=0.\]\end{cadre}
+On admet que ce choix est toujours possible. À partir de \(\divg\E=\rho/\eps\), on obtient
+\[
+ \divg\!\left(-\grad V-\pd{\A}{t}\right)=\frac{\rho}{\eps},
+ \qquad -\Delta V-\pd{}{t}\divg\A=\frac{\rho}{\eps}.
+\]
+\begin{cadre}\textbf{Équation de propagation de \(V\)}
+\[\Delta V-\frac1{c^2}\frac{\partial^2 V}{\partial t^2}+\frac{\rho}{\eps}=0.\]\end{cadre}
+Pour \(\A\), l'équation \(\displaystyle\rot\B=\mu_0\vj+\frac1{c^2}\pd{\E}{t}\) donne
+\[
+\begin{aligned}
+ \rot(\rot\A)&=\mu_0\vj+\frac1{c^2}\pd{}{t}\!\left(-\grad V-\pd{\A}{t}\right),\\
+ \grad(\divg\A)-\Delta\A
+ &=\mu_0\vj-\frac1{c^2}\grad\!\left(\pd{V}{t}\right)
+ -\frac1{c^2}\frac{\partial^2\A}{\partial t^2}.
+\end{aligned}
+\]
+La jauge de Lorenz permet d'éliminer les deux termes de gradient.
+\begin{cadre}\textbf{Équation de propagation de \(\A\)}
+\[\Delta\A-\frac1{c^2}\frac{\partial^2\A}{\partial t^2}+\mu_0\vj=\vzero.\]\end{cadre}
+\petittitre{Remarques :}
+\begin{enumerate}[topsep=2pt,parsep=0pt,itemsep=2pt]
+\item En régime permanent, \(\partial/\partial t=0\). On retrouve les équations de Poisson.
+\item Les équations de Poisson ne sont pas valables en régime variable.
+\end{enumerate}
+\deuxcol{.33}{\sources{0}}{On cherche \(V\) et \(\A\) tels que les équations de propagation soient vérifiées, avec les conditions \(\A\to\vzero\) et \(V\to0\) à l'infini. On trouve ainsi les expressions suivantes :}
+\begin{cadre}
+\[\begin{aligned}
+ V(M,t)&=\frac{1}{4\pi\eps}\iiint_{\D}
+ \frac{\rho\!\left(P,t-\dfrac{PM}{c}\right)}{PM}\,\dtau,\\[3pt]
+ \A(M,t)&=\frac{\mu_0}{4\pi}\iiint_{\D}
+ \frac{\vj\!\left(P,t-\dfrac{PM}{c}\right)}{PM}\,\dtau.
+\end{aligned}\]
+\end{cadre}
+Ces lois permettent de déterminer \(V\) et \(\A\) pour toute distribution \(\D\) connue.
+\petittitre{Remarques :}
+\begin{enumerate}[topsep=2pt,parsep=0pt,itemsep=2pt]
+\item Pour \(\rho\) et \(\vj\) stationnaires, on retrouve \(\displaystyle V(r)=\frac{Q}{4\pi\eps r}\) pour une charge ponctuelle et la loi de Biot et Savart.
+\item Le terme \(PM/c\) est le retard : l'information se propage à la vitesse \(c\).
+\end{enumerate}
+% Manuscrit, pages 21 à 24.
+\section{Approximation des régimes quasi-stationnaires}\label{p:arqs}
+\subsection{Propagation des champs}\label{s:prop}
+Dans le vide, \(\rho=0\) et \(\vj=\vzero\). Les équations de Maxwell sont couplées :
+\[
+ \divg\E=0,\qquad \divg\B=0,\qquad
+ \rot\E=-\pd{\B}{t},\qquad \rot\B=\frac1{c^2}\pd{\E}{t}.
+\]
+On cherche à obtenir deux équations découplées pour \(\E\) et \(\B\).
+\[\begin{aligned}
+ \rot(\rot\E)&=\rot\!\left(-\pd{\B}{t}\right),\\
+ \grad\!\left(\underbrace{\divg\E}_{=0}\right)-\Delta\E
+ &=-\pd{}{t}(\rot\B),\\
+ -\Delta\E&=-\pd{}{t}\!\left(\frac1{c^2}\pd{\E}{t}\right).
+\end{aligned}\]
+\betoile{5}{\Delta\E-\frac1{c^2}\frac{\partial^2\E}{\partial t^2}=\vzero.}
+Pour le champ magnétique,
+\[
+ \rot(\rot\B)=\grad(\divg\B)-\Delta\B=-\Delta\B.
+\]
+D'où
+\[\begin{aligned}
+ \Delta\B&=-\rot(\rot\B)
+ =-\rot\!\left(\frac1{c^2}\pd{\E}{t}\right)\\
+ &=-\frac1{c^2}\pd{}{t}\rot\E
+ =\frac1{c^2}\frac{\partial^2\B}{\partial t^2}.
+\end{aligned}\]
+\betoile{5}{\Delta\B-\frac1{c^2}\frac{\partial^2\B}{\partial t^2}=\vzero.}
+Les équations de propagation de \(\E\) et \(\B\) sont les \textbf{équations de d'Alembert}.
+
+\petittitre{Remarques :}
+\begin{enumerate}
+\item Une équation de propagation est une équation différentielle qui relie des dérivées spatiales et des dérivées temporelles.
+\item On a obtenu deux équations découplées, au prix d'une augmentation de leur ordre : elles sont du deuxième ordre.
+\item La vitesse de la lumière \(c\) est la vitesse de propagation des ondes électromagnétiques. Cf. chapitre sur les ondes.
+\end{enumerate}
+% Manuscrit, pages 25 à 29.
+\subsection{ARQS : définition et validité}\label{s:valid}
+\deuxcol{.39}{\sources{1}}{Pour étudier \(\E(M,t)\) et \(\B(M,t)\) au point d'observation \(M\), il faut tenir compte de la propagation à la vitesse \(c\).}
+\begin{cadre}Le \textbf{temps de retard} \(PM/c\) est le temps de propagation de l'information entre \(P\) et \(M\).\end{cadre}
+Le temps de retard dépend de \(P\) : il est différent pour chaque point de la distribution. L'ARQS permet de négliger le temps de propagation dans les calculs.
+\begin{cadre}
+L'\textbf{approximation des régimes quasi-stationnaires} (ARQS) consiste à négliger les phénomènes de propagation. Plus précisément, on néglige le temps de propagation \(PM/c\) devant le temps caractéristique \(T\) de variation des sources.
+\end{cadre}
+\begin{result}[3]\[\frac Dc\ll T.\]
+La distance \(D\) est la distance caractéristique associée à \(PM\).\end{result}
+\remaq L'ARQS est d'autant plus valable que le point d'observation est proche des sources.
+
+\begin{exemple}\examtitle{Exemple : émetteur radio}
+La fréquence est \(f=160\,\mathrm{kHz}\) et la période est \(T=6\,\mu\mathrm{s}\).
+\begin{itemize}
+\item Pour \(D=10\,\mathrm{cm}\), on a \(D/c\simeq0{,}33\,\mathrm{ns}\). L'ARQS est valable.
+\item Pour \(D=3\,\mathrm{km}\), on a \(D/c=10\,\mu\mathrm{s}\sim T\). L'ARQS n'est pas valable.
+\end{itemize}
+\end{exemple}
+\petittitre{Condition de l'ARQS pour une distribution \(\D\) d'évolution temporelle sinusoïdale}
+La période est \(T=1/f\), où \(f\) est la fréquence. Alors
+\[\frac Dc\ll T\quad\Longleftrightarrow\quad\frac1T\ll\frac cD.\]
+\betoile{3}{f\ll\frac cD.}
+On peut aussi écrire
+\[\frac Dc\ll T\quad\Longleftrightarrow\quad D\ll cT.\]
+\betoile{3}{D\ll\lambda.}
+\begin{exemple}\examtitle{Exemples}
+\begin{enumerate}
+\item \textbf{En travaux pratiques.} La taille du circuit est de l'ordre du mètre, donc \(D\simeq1\,\mathrm m\). La condition est
+\[ f\ll\frac{3\times10^8}{1}=3\times10^8\,\mathrm{Hz}.\]
+En pratique, on travaille à \(f\leq 1\,\mathrm{MHz}\), et l'ARQS est valable. Le TP sur le câble coaxial de longueur \(D=100\,\mathrm m\) constitue une exception : on y étudie les ondes électriques.
+\item \textbf{Électricité en France.} Pour \(f=50\,\mathrm{Hz}\), on a \(\lambda=6\times10^3\,\mathrm{km}\). À l'échelle d'une maison, l'ARQS est valable. À l'échelle de la distribution électrique depuis les centrales nucléaires en France et dans les pays voisins, les phénomènes de propagation sont à prendre en compte.
+\end{enumerate}
+\end{exemple}
+% Manuscrit, pages 29 à 34.
+\subsection{ARQS magnétique}\label{s:mag}
+\deuxcol{.40}{\sources{2}}{La longueur \(D\) est la distance caractéristique entre la distribution \(\D\) et le point d'observation \(M\). On note \(\widetilde j\) l'ordre de grandeur des courants et \(\widetilde\rho\) celui des charges.}
+On introduit le paramètre sans dimension
+\bmath{\eta=\frac{\widetilde j}{\widetilde\rho\,c}.}
+On distingue deux limites de l'ARQS :
+\begin{itemize}
+\item \textbf{Limite magnétique :} \(\eta\gg1\). Les effets des courants dominent ceux des charges. C'est le cas, par exemple, d'une bobine.
+\item \textbf{Limite électrique :} \(\eta\ll1\). Les effets des charges dominent ceux des courants. C'est le cas, par exemple, d'un condensateur.
+\end{itemize}
+Dans la densité d'énergie électromagnétique
+\[u_{\rm em}=\frac12\eps E^2+\frac{B^2}{2\mu_0},\]
+l'un des deux termes prédomine-t-il devant l'autre ?
+\begin{result}[5]\textbf{Au programme :} l'ARQS magnétique, pour laquelle \(\eta\gg1\).\end{result}
+Les conditions de validité de l'ARQS magnétique sont
+\[\left\{\begin{aligned}D&\ll cT,\\ \eta&\gg1.\end{aligned}\right.\]
+\subsubsection{Équations de Maxwell}\label{ss:emq}
+On part des équations
+\[\divg\E=\frac\rho\eps,\qquad \rot\B=\mu_0\vj+\frac1{c^2}\pd{\E}{t}.\]
+On note \(\delta\) la distance caractéristique des variations des sources. On admet qu'elle est égale à la distance caractéristique des variations de \(\E\) et de \(\B\).
+\textbf{Hypothèse :} \(D\geq\delta\), avec \(D\simeq\delta\).
+
+En ordre de grandeur, \(\divg\E=\rho/\eps\) conduit à \(\widetilde E/\delta=\widetilde\rho/\eps\). Ainsi,
+\bmath{\widetilde E=\frac{\widetilde\rho\,\delta}{\eps}.}
+Dans l'équation \(\displaystyle\rot\B=\mu_0\vj+\frac1{c^2}\pd{\E}{t}\), on compare les deux termes :
+\[\begin{aligned}
+ \frac{\bigl\|c^{-2}\,\partial\E/\partial t\bigr\|}{\|\mu_0\vj\|}
+ &\simeq\frac{\widetilde E/(c^2T)}{\mu_0\widetilde j}
+ =\frac{\widetilde E}{c^2T\mu_0\widetilde j}
+ =\frac{\widetilde\rho\,\delta}{\mu_0\eps c^2T\widetilde j}\\
+ &=\frac{\widetilde\rho\,\delta}{T\widetilde j}
+ =\frac{\widetilde\rho c}{\widetilde j}\frac{\delta}{cT}
+ =\frac1\eta\frac{\delta}{cT}
+ \leq\frac1\eta\frac D{cT}.
+\end{aligned}\]
+Dans la limite magnétique, \(\eta\gg1\), donc \(1/\eta\ll1\). Dans l'ARQS, \(D/(cT)\ll1\). En ARQS magnétique, on a donc
+\[\frac{\bigl\|c^{-2}\,\partial\E/\partial t\bigr\|}{\|\mu_0\vj\|}\ll1.\]
+\begin{result}[4]En ARQS magnétique, les courants de déplacement sont négligeables devant les courants réels.\end{result}
+On obtient donc :
+\betoile{3}{\rot\B=\mu_0\vj.}
+
+\subsubsection{Loi de conservation de la charge}\label{ss:charge}
+\[\divg(\rot\B)=\mu_0\divg\vj=0.\]
+\begin{result}[4]Dans l'ARQS magnétique, \(\vj\) est à flux conservatif. La loi des nœuds est valable.\end{result}
+
+% Manuscrit, pages 34 à 36.
+\subsubsection{Énergie électromagnétique}\label{ss:energie}
+On veut montrer que \(B^2/(2\mu_0)\gg\tfrac12\eps E^2\). Or
+\[\frac{B^2}{2\mu_0}\gg\frac12\eps E^2\quad\Longleftrightarrow\quad B^2\gg\frac{E^2}{c^2}.\]
+Les équations de Maxwell fournissent les ordres de grandeur suivants :
+\[\begin{aligned}
+ \divg\E=\frac\rho\eps &\quad\longrightarrow\quad
+ \frac{\widetilde E}{\delta}=\frac{\widetilde\rho}{\eps}
+ &\quad\Longrightarrow\quad \frac{\widetilde E}{c}&=\frac{\widetilde\rho\,\delta}{\eps c},\\
+ \rot\B=\mu_0\vj &\quad\longrightarrow\quad
+ \frac{\widetilde B}{\delta}=\mu_0\widetilde j
+ &\quad\Longrightarrow\quad \widetilde B&=\mu_0\widetilde j\,\delta.
+\end{aligned}\]
+On en déduit
+\[
+ \frac{\widetilde B}{\widetilde E/c}
+ =\frac{\mu_0\widetilde j\,\delta\,\eps c}{\widetilde\rho\,\delta}
+ =\frac{\widetilde j}{\widetilde\rho\,c}=\eta\gg1.
+\]
+Ainsi, \(B\gg E/c\), puis \(B^2\gg E^2/c^2\). Il vient
+\[\frac{B^2}{2\mu_0}\gg\frac{E^2}{2\mu_0c^2}=\frac12\eps E^2.\]
+\begin{result}[4]Dans l'ARQS magnétique,
+\[\frac{B^2}{2\mu_0}\gg\frac12\eps E^2.\]
+L'énergie électromagnétique est essentiellement sous forme magnétique.\end{result}
+
+% Manuscrit, pages 36 à 39.
+\subsubsection{Conséquences sur les champs}\label{ss:champs}
+Dans l'ARQS magnétique, les équations s'écrivent :
+\[\boxed{\begin{aligned}\divg\E&=\rho/\eps,\\\rot\E&=-\pd{\B}{t}.\end{aligned}}
+\qquad\boxed{\begin{aligned}\divg\B&=0,\\\rot\B&=\mu_0\vj,\\\divg\vj&=0.\end{aligned}}\]
+On retrouve pour \(\B\) les mêmes équations qu'en magnétostatique, sauf que \(\vj\) dépend du temps. Les expressions du champ magnétostatique restent valables dans l'ARQS magnétique à condition de tenir compte de la dépendance temporelle de \(\vj\).
+\begin{exemple}\examtitle{Exemples}
+\deuxcol{.31}{\filinfini}{Pour un fil infini parcouru par un courant \(i(t)\),
+\[\B(M,t)=\frac{\mu_0i(t)}{2\pi r}\ut.\]}
+\deuxcol{.31}{\bobine{1}}{Pour un solénoïde de \(n\) spires par unité de longueur,
+\[\B_{\rm ext}=\vzero,\qquad \B_{\rm int}=\mu_0 n\,i(t)\uz.\]}
+\end{exemple}
+Le champ \(\E\) n'a pas la même expression qu'en statique : il n'est plus à circulation conservative. Cf. exercice de cours 2.
+\[\vec E_{\rm ARQS\,mag}\ne\vec E_{\rm statique}.\]
+Pour calculer \(\E\), il faut utiliser les équations de Maxwell, en particulier la loi de Faraday.
+\remaq
+\begin{itemize}
+\item Lorsqu'on parle de l'ARQS, il est sous-entendu qu'il s'agit de l'ARQS magnétique, à l'exception du condensateur.
+\item En induction, en première année, on se place toujours dans l'ARQS magnétique.
+\end{itemize}
+% Manuscrit, pages 39 à 42. Suite du IV : limite électrique après la limite magnétique.
+\subsection{ARQS électrique (HP)}\label{s:elec}
+Dans l'ARQS électrique, les deux conditions suivantes sont réunies :
+\begin{itemize}
+\item l'ARQS est valable : \(D/c\ll T\) ;
+\item on se trouve dans la limite électrique : \(\eta\ll1\). Les effets des charges l'emportent sur ceux des courants.
+\end{itemize}
+On admet les simplifications suivantes :
+\begin{itemize}
+\item \(\displaystyle\frac12\eps E^2\gg\frac{B^2}{2\mu_0}\). L'énergie électromagnétique est essentiellement sous forme électrique.
+\item Les équations de Maxwell deviennent
+\[\boxed{\begin{aligned}
+ \divg\E&=\rho/\eps,\\ \rot\E&=\vzero.
+\end{aligned}}\qquad
+\boxed{\begin{aligned}
+ \divg\B&=0,\\
+ \rot\B&=\mu_0\vj+\frac1{c^2}\pd{\E}{t},\\
+ \pd{\rho}{t}+\divg\vj&=0.
+\end{aligned}}\]
+\end{itemize}
+On admet que \(-\partial\B/\partial t\) est négligeable. Les équations de Maxwell pour \(\E\) sont identiques à celles de l'électrostatique. Les expressions du champ \(\E\) restent valables à condition de tenir compte de la dépendance temporelle des charges.
+\begin{exemple}\examtitle{Exemples}
+\textbf{Sphère chargée.}
+\deuxcol{.24}{\bouleQ}{Pour \(r>R\),
+\[\E(M,t)=\frac{Q(t)}{4\pi\eps r^2}\ur.\]}
+\textbf{Condensateur.}
+\deuxcol{.36}{\capacite{1}}{Les armatures sont distantes de \(e\). On a \(Q(t)=C\,V(t)\), avec \(C=\dfrac{\eps S}{e}\). Le champ et l'énergie s'écrivent
+\[\E=\frac{\sigma(t)}{\eps}\uz=\frac{V(t)}{e}\uz,\qquad
+ U_{\rm EM}=\frac12 C\,V^2(t).\]}
+\end{exemple}
+Dans l'ARQS électrique, les expressions de \(\B\) ne sont pas celles du régime statique.
+\begin{exemple}\examtitle{Exemple : champ magnétique d'un condensateur}
+En statique, \(\B=\vzero\). En régime variable, \(\B\ne\vzero\). On calcule \(\B\) à partir des équations de Maxwell (équation de Maxwell--Ampère ou théorème d'Ampère). Cf. exercice de cours 3.
+\end{exemple}
+\remaq Le champ \(\vj\) n'est pas à flux conservatif.
+\deuxcol{.36}{\capacite{2}}{Pour la surface fermée \(\Sigma\),
+\[\oiint_\Sigma\vj\cdot\dsurf=-i\ne0.\]
+Le flux de \(\vj\) n'est donc pas conservatif.}
+% Manuscrit, pages 42 à 45.
+\section{Effet de peau dans un conducteur ohmique}\label{p:peau}
+\petittitre{Observations expérimentales}
+\deuxcol{.29}{\cuivre}{Le courant \(i(t)\) est en régime sinusoïdal forcé, de pulsation \(\omega\). On observe que la résistance \(R\) augmente lorsque \(\omega\) augmente : c'est l'\textbf{effet de peau}.}
+\deuxcol{.37}{\deuxsections}{À \(50\,\mathrm{Hz}\), le courant est réparti uniformément dans le conducteur. Aux hautes fréquences, les courants se localisent en surface.}
+\petittitre{Hypothèses de l'étude :}
+\begin{itemize}
+\item Le conducteur est en cuivre.
+\item La fréquence vérifie \(f\ll10^{14}\,\mathrm{Hz}\).
+\end{itemize}
+\begin{cadre}
+Dans le conducteur, \(\rho=0\), \(\vj=\sigma_0\E\) et \(\rot\B=\mu_0\vj\). Le champ \(\vj\) est à flux conservatif.
+\end{cadre}
+\begin{cadre}
+\textbf{Équations de Maxwell dans l'ARQS magnétique}
+\[\begin{aligned}
+ \divg\E&=0, & \divg\B&=0,\\
+ \rot\B&=\mu_0\vj, & \rot\E&=-\pd{\B}{t}.
+\end{aligned}\]
+\end{cadre}
+
+\subsection{Équation de diffusion pour la densité de courant}\label{s:diff}
+On a
+\[
+ \left\{\begin{aligned}
+ \rot\B&=\mu_0\vj,\\
+ \rot\!\left(\frac{\vj}{\sigma_0}\right)&=-\pd{\B}{t}.
+ \end{aligned}\right.
+\]
+Donc
+\[\begin{aligned}
+ \rot\!\left(\pd{\B}{t}\right)
+ &=\mu_0\pd{\vj}{t}
+ =\rot\!\left(-\frac{\rot\vj}{\sigma_0}\right),\\
+ \sigma_0\mu_0\pd{\vj}{t}
+ &=-\grad\!\left(\underbrace{\divg\vj}_{=0}\right)+\Delta\vj.
+\end{aligned}\]
+\begin{cadre}\textbf{Équation de diffusion}
+\[\Delta\vj=\mu_0\sigma_0\pd{\vj}{t}.\]\end{cadre}
+Cette équation est linéaire et la variation temporelle de \(\vj\) est sinusoïdale. Elle est difficile à résoudre dans le cas général.
+
+% Manuscrit, pages 45 à 48.
+\subsection{Demi-espace conducteur limité par un plan}\label{s:demi}
+\deuxcol{.32}{\demiespace}{\textbf{Modèle à une dimension.} La condition à la limite est
+\[\vj(z=0,t)=j_0\cos(\omega t)\,\ux.\]
+Par invariance par translation parallèlement à \((Ox)\) et à \((Oy)\), on écrit \(\vj(M,t)=j(z,t)\,\ux\).}
+L'équation devient
+\[\Delta j(z,t)=\mu_0\sigma_0\pd{j}{t}.\]
+Cf. plaque oscillante en mécanique des fluides.
+
+On associe à \(j(z,t)\) sa représentation complexe \(\underline j(z,t)=\underline f(z)\,e^{\iiu\omega t}\). Alors
+\[\begin{aligned}
+ \frac{\partial^2\underline j}{\partial z^2}&=\mu_0\sigma_0\pd{\underline j}{t},\\
+ \underline f''(z)\,e^{\iiu\omega t}&=\mu_0\sigma_0(\iiu\omega)\,\underline f(z)\,e^{\iiu\omega t}.
+\end{aligned}\]
+\bmath{\underline f''(z)=\mu_0\sigma_0\,\iiu\omega\,\underline f(z).}
+L'équation caractéristique donne
+\[\begin{aligned}
+ r^2&=\mu_0\sigma_0\,\iiu\omega=\mu_0\sigma_0\omega\,e^{\iiu\pi/2},\\
+ r&=\pm\sqrt{\mu_0\sigma_0\omega}\,e^{\iiu\pi/4}
+ =\pm\frac{\sqrt{\mu_0\sigma_0\omega}}{\sqrt2}(1+\iiu).
+\end{aligned}\]
+On écrit alors
+\[
+ \underline f(z)=A\,e^{(1+\iiu)z/\delta}+B\,e^{-(1+\iiu)z/\delta},
+ \qquad \delta=\sqrt{\frac{2}{\mu_0\sigma_0\omega}}.
+\]
+Lorsque \(z\to\infty\), \(j\) ne peut pas diverger, donc \(A=0\). À la surface,
+\[
+ \underline j(0,t)=j_0\,e^{\iiu\omega t}=B\,e^{\iiu\omega t}
+ \quad\Longrightarrow\quad B=j_0.
+\]
+On obtient
+\[\underline j(z,t)=j_0\,e^{\iiu\omega t}\,e^{-\frac{1+\iiu}{\delta}\,z}.\]
+\bmath{\vj(M,t)=j_0\cos\!\left(\omega t-\frac z\delta\right)e^{-z/\delta}\,\ux.}
+\coursfigure{\profilcourant}
+
+% Manuscrit, pages 48 à 52.
+\Needspace{11\baselineskip}
+\subsection{Épaisseur de peau}\label{s:epaisseur}
+Les courants sont localisés sur une épaisseur \(\delta\).
+\bmath{\text{Pour }z\geq\text{quelques }\delta,\qquad \vj\simeq\vzero.}
+\begin{result}[4]\textbf{Épaisseur de peau}
+\[\delta=\sqrt{\frac{2}{\mu_0\sigma_0\omega}}.\]\end{result}
+Lorsque \(\omega\) augmente, \(\delta\) diminue, ce qui explique les observations expérimentales.
+
+\petittitre{Champs \(\E\) et \(\B\)}
+Puisque \(\vj=\sigma_0\E\), on a
+\bmath{\E(M,t)=\frac{j_0}{\sigma_0}\,e^{-z/\delta}
+ \cos\!\left(\omega t-\frac z\delta\right)\ux.}
+\bmath{\text{Pour }z\geq\text{quelques }\delta,\qquad\E\simeq\vzero.}
+À partir de \(\rot\B=\mu_0\vj\) et \(\rot\E=-\partial\B/\partial t\), on trouve
+\bmath{\B(M,t)=\frac{\sqrt2\,j_0}{\sigma_0\delta\omega}\,e^{-z/\delta}
+ \cos\!\left(\omega t-\frac z\delta-\frac{\pi}{4}\right)\uy.}
+\petittitre{Conclusion}
+\bmath{\text{Pour }z\gg\text{quelques }\delta,\qquad \vj\simeq\vzero,\quad\E\simeq\vzero,\quad\B=\vzero.}
+\begin{cadre}L'\textbf{épaisseur de peau} \(\delta\) caractérise la profondeur de pénétration du champ électromagnétique et du courant.\end{cadre}
+
+\petittitre{Application numérique}
+Pour le cuivre :
+\begin{center}
+{\renewcommand{\arraystretch}{1.50}\setlength{\tabcolsep}{12pt}
+\begin{tabular}{c|c|c|c|c}
+\(f\) & \(50\,\mathrm{Hz}\) & \(25\,\mathrm{kHz}\) & \(1\,\mathrm{MHz}\) & \(5\,\mathrm{GHz}\)\\\hline
+\(\delta\) & \(9\,\mathrm{mm}\) & \(0{,}4\,\mathrm{mm}\) & \(66\,\mu\mathrm m\) & \(0{,}9\,\mu\mathrm m\)
+\end{tabular}}
+\end{center}
+\begin{itemize}
+\item À \(50\,\mathrm{Hz}\), pour l'électricité domestique, \(\delta\sim1\,\mathrm{cm}\) : il n'y a pas d'effet de peau.
+\item Pour les casseroles à induction fonctionnant à \(25\,\mathrm{kHz}\), \(\delta=0{,}4\,\mathrm{mm}\). Il n'y a donc pas d'intérêt à utiliser des casseroles trop épaisses. Il faut trouver un compromis : augmenter \(f\) renforce les effets d'induction, mais l'effet de peau diminue le courant induit.
+\item Aux fréquences de l'ordre du mégahertz ou du gigahertz, les ondes ne se propagent pas facilement dans des fils, d'où l'intérêt des fibres optiques.
+\end{itemize}
+\petittitre{Remarques :}
+\begin{itemize}
+\item On généralise le résultat obtenu pour un conducteur à une dimension à un conducteur de forme quelconque. L'approximation est d'autant plus valable que le rayon de courbure du conducteur est grand devant \(\delta\).
+\item Pour un conducteur parfait (\(\sigma_0\to\infty\)), \(\delta\to0\). Les courants sont surfaciques quelle que soit la fréquence (cas des supraconducteurs).
+\end{itemize}
+\end{document}

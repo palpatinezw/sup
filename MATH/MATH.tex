@@ -1548,6 +1548,7 @@ Alors $\forall k \in \nint{1}{n}$
     \item Convergence absolue $\implies$ convergence et $\left |\sum_{n=0}^{+ \infty} u_n \right | \leq \sum_{n=0}^{+\infty} |u_n|$
     \item Pour des SATPs, convergence absolue $\iff$ convergence
     \item $u_n =\mathcal{O}(v_n) \et \sum v_n $ converge absolument $\implies \sum u_n$ converge absolument
+    \item Produit de Cauchy - $\sum_{n=0}^{+\infty} \left( \sum_{i+j=n} a_ib_j \right) = \sum_{n=0}^{+\infty} \left( \sum_{k=0}^n a_kb_{n-k} \right) = \left( \sum_{i=0}^{+\infty}a_i\right) \left( \sum_{j=0}^{+\infty}b_j\right) $
 \end{itemize}
 
 \subsection{Comparaison série-intégrale}
@@ -1656,7 +1657,27 @@ Pour $\sum u_n$ CVN,
 
 \begin{itemize}
     \item Continuité sous le signe $\sum$ - si $\sum u_n$ CVU (localement) et les $u_n$ sont continues, $\sum_{n=0}^{+\infty} u_k$ est continue
-    \item Théorème de la double limite - si $\sum u_n$ CVU et $u_n(x) \longrightarrow l_n$, alors $\sum_{n=0}^{u_n} \longrightarrow \sum_{n=0}^{+\infty} l_n$ (PAS CVU localement)
+    \item Théorème de la double limite - si $\sum u_n$ CVU et $u_n(x) \longrightarrow l_n$, alors $\sum_{n=0}^{+\infty} u_n \longrightarrow \sum_{n=0}^{+\infty} l_n$ (PAS CVU localement)
+    \item Dérivation terme à terme - si $\sum u_n$ CVS, les $u_n$ sont $\mathcal{C}^1$,  $\sum u_n'$ CVU (localement), $\left(\sum_{n=0}^{+\infty} u_n\right)' = \sum_{n=0}^{+\infty} u_n'$
+\end{itemize}
+
+\subsubsection{Théorèmes d'interversion somme / intégrale}
+
+\begin{itemize}
+    \item Intégration terme à terme sur un segment - si $\sum u_n$ CVU et les $u_n$ sont continues, $\int_{a}^{b} \sum_{k=0}^{+\infty} u_k = \sum_{k=0}^{+\infty} \int_{a}^{b}u_k$
+    \item Intégration terme à terme pour des fonctions intégrables - si $\sum u_n$ CVS et la limite CPM, les $u_n$ intégrables, et $\sum \int |u_n|$ CV, $\int \left( \sum_{k=0}^{+\infty} u_k \right) = \sum_{k=0}^{+\infty} \left( \int u_k\right)$
+    \item Théorème de convergence dominée appliqué à la suite des sommes partielles - $\sum_{k=0}^n \int u_k = \int \sum_{k=0}^{n} u_k \underset{\text{TCD}}{\longrightarrow} \int \sum_{k=0}^{+\infty} u_k$
+\end{itemize}
+
+\subsection{[HP] Fonction $\zeta$}
+
+\[ \zeta : x \mapsto \sum_{k=1}^{+\infty} \frac{1}{n^{x}} \]
+
+\begin{itemize}
+    \item La série converge normalement sur $]1, +\infty[$
+    \item $\zeta(2) = \sum_{k=1}^{+\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$
+    \item $\zeta'(x) = -\sum_{k=1}^{+\infty} \frac{ln(n)}{n^x}$ [Démonstration - Théorème de dérivation terme à terme avec CVN sur tout segment]
+    \item $\zeta^{(p)}(x) = (-1)^p\sum_{k=1}^{+\infty} \frac{(ln{n})^p}{n^x}$ 
 \end{itemize}
 
 \clearpage
