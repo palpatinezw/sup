@@ -1,0 +1,444 @@
+% Compilation : pdflatex B0.tex (deux fois).
+% Document autonome : texte, formules et figures TikZ modifiables.
+% Le corps du cours commence à la ligne contenant la commande de début du document.
+% Les macros TikZ de la première partie du fichier regroupent tous les dessins.
+% Les graphiques sont tracés à partir des fonctions données dans le texte.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[provide=*,french]{babel}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,esint,array,tabularx}
+\usepackage{geometry}
+\geometry{left=15mm,right=15mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm}
+\usepackage{fancyhdr,lastpage,tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,decorations.pathmorphing,decorations.markings,patterns,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem,titlesec,needspace,hyperref}
+\hypersetup{hidelinks,pdftitle={Oscillateurs linéaires couplés},pdfsubject={Cours de physique}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize Physique S0 - Oscillateurs linéaires couplés - inspiré par les cours de Mme Mesnil}
+\fancyhead[R]{\small\thepage/\pageref{LastPage}}
+\fancyfoot[R]{\small PC-PC*}
+\renewcommand{\headrulewidth}{0pt}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.6pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\AtBeginEnvironment{center}{\setlength{\topsep}{4pt}\setlength{\partopsep}{0pt}}
+\setlist[itemize]{leftmargin=5mm,itemsep=3pt,topsep=3pt,label=\(\rightarrow\)}
+\setlist[enumerate]{leftmargin=6mm,itemsep=3pt,topsep=3pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{.4em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{.4em}{}[\titlerule]
+\titleformat{\subsubsection}{\normalsize\bfseries}{\alph{subsubsection})}{.5em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+\newtcolorbox{cadre}[1][]{enhanced,sharp corners,colback=white,colframe=black,boxrule=1.1pt,left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt,#1}
+\newif\ifinexample
+\newtcolorbox{exemple}[1][]{enhanced,breakable,before upper={\inexampletrue},lines before break=3,sharp corners,colback=white,colframe=black,boxrule=.7pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=7pt,after skip=7pt,#1}
+\tcbset{etoiles/.style={width=\dimexpr\linewidth-24mm\relax,overlay={\node[anchor=west,inner sep=0pt,font=\small] at ([xshift=2mm]frame.east) {\(#1\)};}}}
+\newcommand{\zone}[1]{\tikz[baseline=(z.base)]\node[draw,circle,inner sep=1pt,font=\scriptsize,minimum size=3.5mm](z){#1};}
+\newcommand{\ux}{\vec u_x}\newcommand{\uy}{\vec u_y}\newcommand{\uz}{\vec u_z}
+\newcommand{\titr}[1]{\par\ifinexample\else\Needspace{4\baselineskip}\fi\textbf{\underline{#1}}\par\nopagebreak[3]}
+\newcommand{\planpart}[2]{\par\vspace{5pt}{\bfseries #1. #2}\par}
+\newcommand{\plansub}[2]{\hspace*{7mm}{\itshape #1) #2}\par}
+\newcommand{\plansubsub}[1]{\hspace*{15mm}{\itshape #1}\par}
+\tikzset{>=Stealth,every node/.style={font=\small},flow/.style={thick,->},edge/.style={thick}}
+\newcommand{\stars}[1]{\mathord{\star}\ifnum#1>1\mkern5mu\mathord{\star}\fi\ifnum#1>2\mkern5mu\mathord{\star}\fi\ifnum#1>3\mkern5mu\mathord{\star}\fi\ifnum#1>4\mkern5mu\mathord{\star}\fi\ifnum#1>5\mkern5mu\mathord{\star}\fi\ifnum#1>6\mkern5mu\mathord{\star}\fi}
+\newenvironment{result}[1][4]{\begin{cadre}[etoiles={\stars{#1}}]}{\end{cadre}}
+\newcommand{\fig}[1]{\begin{center}#1\end{center}}
+\newcommand{\examtitle}[1]{\textbf{#1}\par\nobreak}
+
+\newcommand{\remaq}{\par\textbf{Remarque :} }
+\newcommand{\bmath}[1]{\begin{cadre}\[#1\]\end{cadre}}
+\newcommand{\planP}[2]{\planpart{#1}{\nameref{#2}}}
+\newcommand{\planS}[2]{\plansub{#1}{\nameref{#2}}}
+\newcommand{\planSS}[2]{\plansubsub{#1) \nameref{#2}}}
+\newcommand{\deuxcol}[3]{\par\noindent
+  \begin{minipage}[c]{#1\linewidth}\centering #2\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-6mm\relax}#3\end{minipage}\par}
+\newcommand{\unite}[1]{\,\mathrm{#1}}
+\definecolor{rougechamp}{RGB}{169,41,48}
+\definecolor{violetel}{RGB}{126,50,148}
+\definecolor{bleurep}{RGB}{42,76,144}
+\definecolor{vertcour}{RGB}{29,112,72}
+\tikzset{fleche/.style={semithick,-{Stealth[length=2.15mm,width=1.65mm]}},
+ courant/.style={fleche,vertcour}, champ/.style={fleche,rougechamp},
+ electron/.style={fleche,violetel},
+ cote/.style={thin,{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}},
+ pet/.style={font=\small,inner sep=1.6pt}}
+\newcommand{\phas}[1]{\underline{#1}}
+\newcommand{\jj}{\mathrm j}
+\newcommand{\sstit}[1]{\par\Needspace{3\baselineskip}\textbf{#1}\par\nopagebreak[3]}
+\newtcbox{\formulecourte}{on line,enhanced,sharp corners,colback=white,
+ colframe=black,boxrule=1.1pt,boxsep=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\raggedbottom
+% Figures vectorielles. Les échelles et paramètres numériques ci-dessous
+% fixent uniquement l'allure des tracés ; aucun fichier de données n'est requis.
+\newcommand{\ressorts}{%
+  \begin{tikzpicture}[x=1.05cm,y=1cm,line cap=round,line join=round]
+    \foreach \x in {0,6.6}{
+      \filldraw[fill=black!18,draw=black!65] (\x-.105,-.65) rectangle (\x+.105,.70);
+    }
+    \foreach \x/\i in {2.2/1,4.4/2}{
+      \draw[bleurep,dashed,thin] (\x,.99)--(\x,.54) (\x,-.18)--(\x,-.36) (\x,-.72)--(\x,-1.03);
+      \draw[bleurep,fleche] (\x,-.88)--++(.60,0) node[below right,inner sep=1pt] {$\xi_{\i}$};
+      \filldraw[draw=black,fill=black!7,semithick] (\x-.12,-.12) rectangle (\x+.12,.12);
+      \node at (\x,.35) {(\i)};
+      \node[fill=white,inner sep=1pt] at (\x,-.53) {$m$};
+    }
+    \foreach \a/\b/\nom in {0/2.2/K,2.2/4.4/K',4.4/6.6/K}{
+      \draw[semithick] (\a+.12,0)--(\a+.35,0)
+        decorate[decoration={coil,aspect=.45,segment length=2.7mm,amplitude=1.7mm}]
+        {--(\b-.35,0)}--(\b-.12,0);
+      \node at ({(\a+\b)/2},.42) {$\nom$};
+      \draw[cote,bleurep] (\a+.05,.87)--(\b-.05,.87)
+        node[midway,above=1pt] {$\ell_0$};
+    }
+  \end{tikzpicture}}
+
+% Battements : même échelle de temps et même échelle verticale pour les deux masses.
+\newcommand{\battement}[1]{%
+  \begin{tikzpicture}[x=.14cm,y=.062cm,line cap=round,line join=round]
+    \foreach \v in {-20,-10,0,10,20}{
+      \draw[thin] (0,\v)--++(-.52,0) node[left,inner sep=2pt,font=\scriptsize] {$\v$};
+    }
+    \draw[thin,->] (0,-21.5)--(0,23);
+    \draw[thin,->] (0,0)--(72.0,0);
+    \begin{scope}
+    \clip (0,-20.4) rectangle (70,20.4);
+    \ifnum#1=1
+      \draw[bleurep,semithick] plot[domain=0:70,samples=861,variable=\t]
+        (\t,{20*cos(9*\t)*cos(180*\t)});
+    \else
+      \draw[bleurep,semithick] plot[domain=0:70,samples=861,variable=\t]
+        (\t,{20*sin(9*\t)*sin(180*\t)});
+    \fi
+    \end{scope}
+    \foreach \v in {10,20,...,70}{
+      \draw[thin] (\v,0)--++(0,-1.2);
+      \node[inner sep=1pt,font=\scriptsize,anchor=north] at (\v,-22) {$\v$};
+    }
+    \node[anchor=west,inner sep=1pt] at (72.15,0) {$t$};
+  \end{tikzpicture}}
+
+% Courbes de réponse. Paramètres réduits : m = K = F_1 = 1 et K' = 0,945.
+% Les valeurs absolues traduisent l'amplitude tracée en ordonnée.
+\pgfmathdeclarefunction{ecartosc}{1}{\pgfmathparse{1.945-(#1)*(#1)}}
+\pgfmathdeclarefunction{respcouple}{3}{%
+  \pgfmathsetmacro{\xx}{ecartosc(#1)}%
+  \pgfmathsetmacro{\yy}{(#3)*(#1)}%
+  \pgfmathsetmacro{\uu}{\xx*\xx-\yy*\yy-.893025}%
+  \pgfmathsetmacro{\ww}{2*\xx*\yy}%
+  \ifdim#2pt<1.5pt \pgfmathsetmacro{\numerateur}{sqrt(\xx*\xx+\yy*\yy)}%
+  \else \def\numerateur{.945}\fi
+  \pgfmathparse{\numerateur/sqrt(max(.00025,\uu*\uu+\ww*\ww))}}
+\newcommand{\reponse}[2]{% #1 : masse 1 ou 2 ; #2 : 0 sans frottement, 1 avec
+  \begin{tikzpicture}[x=1.88cm,y=.60cm,line join=round,line cap=round]
+    \def\hauteur{4.0}\def\amorti{.15}%
+    \draw[thin,->] (0,0)--(3.24,0) node[right,inner sep=2pt] {$\omega$};
+    \draw[thin,->] (0,-.055)--(0,4.42) node[left,inner sep=2pt] {$\xi_{#1}$};
+    \node[below left,inner sep=2pt,font=\scriptsize] at (0,0) {$0$};
+    \ifnum#2=0
+      \foreach \u in {1,1.7}{\draw[densely dashed,black!55,thin] (\u,0)--(\u,\hauteur);}
+    \else
+      \foreach \u in {1,1.7}{\draw[densely dashed,black!55,thin] (\u,0)--(\u,{respcouple(\u,#1,\amorti)});}
+    \fi
+    \begin{scope}
+      \clip (0,0) rectangle (3.15,\hauteur);
+      \ifnum#2=0
+        \foreach \g/\d in {0/.975,1.025/1.39463,1.39463/1.675,1.725/3.15}{
+          \draw[bleurep,thick] plot[domain=\g:\d,samples=61,variable=\w]
+            (\w,{respcouple(\w,#1,0)});
+        }
+      \else
+        \draw[bleurep,thick] plot[domain=0:3.15,samples=211,variable=\w]
+          (\w,{respcouple(\w,#1,\amorti)});
+      \fi
+    \end{scope}
+    \foreach \u/\s in {1/\omega',1.7/\omega''}{
+      \draw[thin] (\u,0)--++(0,-.095);
+      \node[font=\small,anchor=north,inner sep=1pt] at (\u,-.12) {$\s$};
+    }
+    \draw[densely dotted,black!65] (1.39463,{respcouple(1.39463,#1,\ifnum#2=0 0\else \amorti\fi)})--(1.39463,-.65);
+    \node[font=\small,anchor=north,inner sep=1pt] at (1.39463,-.65) {$\omega_{\mathrm{AR}}$};
+  \end{tikzpicture}}
+\newcommand{\pairecourbes}[1]{%
+  \begin{center}\begin{minipage}{.91\linewidth}
+    \centering\reponse{1}{#1}\hspace{.55cm}\reponse{2}{#1}\par
+    \smallskip{\small\itshape Amplitudes des oscillations forcées en fonction de la pulsation%
+      \ifnum#1=1\space en présence de frottements faibles\fi.\par}
+  \end{minipage}\end{center}}
+
+% Oscillateurs électriques : les deux inductances ont un nœud commun,
+% et les trois condensateurs constituent les trois branches verticales.
+\newcommand{\circuitcouple}{%
+  \begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+    \foreach \x/\c in {0/C,3/C',6/C}{
+      \draw[semithick] (\x,2.29)--(\x,1.36) (\x,1.17)--(\x,0);
+      \draw[thick] (\x-.33,1.36)--(\x+.33,1.36) (\x-.33,1.17)--(\x+.33,1.17);
+      \node[above left,inner sep=2pt] at (\x-.17,1.39) {$\c$};
+    }
+    \foreach \x in {0,3}{
+      \draw[semithick] (\x,2.29)--(\x+.44,2.29);
+      \begin{scope}[shift={(\x+.44,2.29)}]
+        \draw[semithick] (0,0)
+          \foreach \p in {0,.48,.96,1.44}{ .. controls (\p+.02,.47) and (\p+.43,.47) .. (\p+.44,.03)
+            .. controls (\p+.45,-.35) and (\p+.26,-.35) .. (\p+.28,-.04)
+            .. controls (\p+.31,.12) and (\p+.41,.18) .. (\p+.48,.19) }
+          .. controls (1.99,.18) and (2.05,.10) .. (2.09,0);
+      \end{scope}
+      \draw[semithick] (\x+2.53,2.29)--(\x+3,2.29);
+      \node at (\x+1.50,3.00) {$L$};
+    }
+    \draw[semithick] (0,0)--(1.03,0) (1.69,0)--(6,0);
+    \draw[semithick] (1.36,0) circle[radius=.33];
+    \draw[fleche] (1.59,0)--(1.13,0);
+    \node[below=1pt] at (1.36,-.33) {$e_1$};
+    \draw[fleche] (0,.29)--(0,.84) node[left,midway] {$i_1$};
+    \draw[fleche] (3,.85)--(3,.30) node[right,midway] {$i'$};
+    \draw[fleche] (6,.85)--(6,.30) node[left,midway] {$i_2$};
+    \draw[fleche] (.58,1.65)--(.58,.87) node[right,midway] {$v_1$};
+    \draw[fleche] (3.58,.87)--(3.58,1.65) node[right,midway] {$v'$};
+    \draw[fleche] (6.58,.87)--(6.58,1.65) node[right,midway] {$v_2$};
+  \end{tikzpicture}}
+\begin{document}
+{\raggedright\fontsize{27}{31}\selectfont\bfseries Oscillateurs linéaires couplés\par}
+{\setlength{\parskip}{1.2pt}
+ \planP{I}{p:introduction}
+ \planP{II}{p:libre}
+ \planS{1}{s:librecalcul}\planS{2}{s:modes}\planS{3}{s:battements}
+ \planP{III}{p:force}
+ \planS{1}{s:forcecalcul}\planS{2}{s:resonances}
+ \par\vspace{5pt}\textbf{\hyperref[p:conclusion]{Conclusion}}\par}
+\smallskip
+
+\section{Introduction}\label{p:introduction}
+Dans ce chapitre, nous étudierons deux oscillateurs harmoniques identiques couplés, sans frottements, en régime libre puis en régime forcé. Nous généraliserons les résultats obtenus au cas de \(N\) oscillateurs couplés.
+
+En régime libre, nous définirons la notion de mode propre. En régime forcé, nous étudierons les phénomènes de résonance.
+
+\noindent\begin{minipage}[c]{.50\linewidth}
+On considère deux points matériels de même masse \(m\), reliés à des ressorts de raideurs \(K\) et \(K'\) et de longueur à vide \(\ell_0\). Les masses peuvent se déplacer sans frottement le long de l'axe \((Ox)\).
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}\centering\ressorts\end{minipage}\par
+On repère les positions des deux points matériels par leurs déplacements \(\xi_1\) et \(\xi_2\) par rapport à leurs positions d'équilibre, pour lesquelles on suppose les ressorts \textbf{non tendus}.
+
+\section{Régime libre}\label{p:libre}
+\subsection{Mise en équations / résolution}\label{s:librecalcul}
+\textbf{Bilan des forces parallèles à \((Ox)\) sur la masse (1) :}
+\begin{itemize}
+ \item Le ressort de raideur \(K\) exerce la force \(-K(\ell_0+\xi_1-\ell_0)\,\ux\).
+ \item Le ressort de raideur \(K'\) exerce la force \(K'(\ell_0+\xi_2-\xi_1-\ell_0)\,\ux\).
+\end{itemize}
+Le théorème de la résultante dynamique appliqué à la masse (1) donne :
+\[
+ m\ddot{\xi}_1=-K\xi_1-K'(\xi_1-\xi_2).
+\]
+Appliqué à la masse (2), le même théorème donne :
+\[
+ m\ddot{\xi}_2=-K\xi_2-K'(\xi_2-\xi_1).
+\]
+On aboutit au système de deux équations différentielles linéaires couplées suivant :
+\begin{cadre}
+\[
+ \begin{aligned}
+ \ddot{\xi}_1+\frac{K+K'}{m}\xi_1-\frac{K'}{m}\xi_2&=0,\\[2pt]
+ \ddot{\xi}_2+\frac{K+K'}{m}\xi_2-\frac{K'}{m}\xi_1&=0.
+ \end{aligned}
+\]
+\end{cadre}
+Ce système est \textbf{symétrique}.
+
+\Needspace{5\baselineskip}
+Pour obtenir deux équations différentielles linéaires non couplées, on pose :
+\begin{cadre}
+\[
+ \sigma=\xi_1+\xi_2,\qquad \delta=\xi_1-\xi_2.
+\]
+\end{cadre}
+On obtient le nouveau système d'équations différentielles :
+\[
+ \ddot{\sigma}+\frac{K}{m}\sigma=0,
+ \qquad
+ \ddot{\delta}+\frac{K+2K'}{m}\delta=0.
+\]
+Les deux \textbf{pulsations propres} sont
+\formulecourte{\(\displaystyle\omega'=\sqrt{\frac{K}{m}}\)}
+\enspace et \enspace
+\formulecourte{\(\displaystyle\omega''=\sqrt{\frac{K+2K'}{m}}\)}.
+Il vient \(\sigma=A'\cos(\omega't-\varphi')\) et \(\delta=A''\cos(\omega''t-\varphi'')\).
+Ces expressions font intervenir quatre constantes d'intégration. Il faut donc quatre conditions initiales pour résoudre complètement le problème : les valeurs de \(\xi_1(0)\), \(\xi_2(0)\), \(\dot{\xi}_1(0)\) et \(\dot{\xi}_2(0)\).
+
+On obtient finalement :
+\begin{cadre}
+\[
+ \begin{aligned}
+ \xi_1(t)&=\frac{A'}{2}\cos(\omega't-\varphi')+\frac{A''}{2}\cos(\omega''t-\varphi''),\\[2pt]
+ \xi_2(t)&=\frac{A'}{2}\cos(\omega't-\varphi')-\frac{A''}{2}\cos(\omega''t-\varphi'').
+ \end{aligned}
+\]
+\end{cadre}
+\subsection{Modes propres}\label{s:modes}
+Les deux systèmes oscillent à la même pulsation.
+
+\begin{itemize}
+ \item Si les conditions initiales imposent \(A''=0\), alors
+ \(\displaystyle \xi_1(t)=\xi_2(t)=\frac{A'}{2}\cos(\omega't-\varphi')\).
+\end{itemize}
+\textbf{Les deux masses effectuent des oscillations à la même pulsation \(\boldsymbol{\omega'}\).}
+Elles sont en phase et le rapport de leurs amplitudes est fixé à \(1\). On observe le \textbf{mode propre symétrique}.
+
+\textbf{Interprétation de \(\boldsymbol{\omega'=\sqrt{K/m}}\) :}
+comme \(\xi_1(t)=\xi_2(t)\), le ressort central n'est pas tendu. Tout se passe comme si l'on avait deux oscillateurs harmoniques indépendants et identiques, ramenés chacun vers leur position d'équilibre par un unique ressort de raideur \(K\).
+
+\begin{itemize}
+ \item Si les conditions initiales imposent \(A'=0\), alors
+ \(\displaystyle \xi_1(t)=-\xi_2(t)=\frac{A''}{2}\cos(\omega''t-\varphi'')\).
+\end{itemize}
+\textbf{Les deux masses effectuent des oscillations à la même pulsation \(\boldsymbol{\omega''}\).}
+Elles sont en opposition de phase et le rapport de leurs amplitudes est fixé à \(1\). On observe le \textbf{mode propre antisymétrique}.
+
+\textbf{Interprétation de \(\boldsymbol{\omega''=\sqrt{(K+2K')/m}}\) :}
+comme \(\xi_1(t)=-\xi_2(t)\), le milieu du ressort central reste fixe. Tout se passe comme si l'on avait deux oscillateurs harmoniques indépendants et identiques, ramenés chacun vers leur position d'équilibre par un ressort de raideur \(K\) associé en parallèle à la moitié d'un ressort de raideur \(K'\), c'est-à-dire à un ressort de raideur \(2K'\). L'ensemble de ces deux ressorts est équivalent à un ressort de raideur \(K+2K'\).
+
+\sstit{Généralisation à \(N\) oscillateurs}
+\begin{cadre}
+On appelle \textbf{mode propre} d'un système de \(N\) oscillateurs couplés une solution des équations du mouvement telle que \textbf{tous les oscillateurs oscillent avec la même pulsation}. On nomme la pulsation d'un mode propre \textbf{pulsation propre}.
+
+Pour chaque mode propre, les rapports des amplitudes des différents oscillateurs sont fixés.
+\end{cadre}
+\begin{cadre}
+Un système de \(N\) oscillateurs couplés possède \(N\) modes propres, donc \(N\) pulsations propres, et \textbf{la solution générale est une superposition des modes propres}.
+\end{cadre}
+La transformée de Fourier rapide (FFT) du mouvement fait apparaître des pics correspondant aux modes propres.
+
+\Needspace{4\baselineskip}\textbf{Remarques :}
+\begin{enumerate}
+ \item Les pulsations propres et le rapport des amplitudes sont liés aux caractéristiques physiques du système.
+ \item Lorsque le système d'oscillateurs couplés est non symétrique (\(N>2\)), on peut chercher les modes propres en imposant que toutes les élongations soient des fonctions sinusoïdales du temps : \(\phas{\xi_i}=\phas{A_i}\,\mathrm{e}^{\jj\omega t}\).
+ On réinjecte ces formes de solution dans le système d'équations différentielles linéaires, qui devient un système d'équations linéaires d'inconnues \((\phas{A_1},\phas{A_2},\ldots,\phas{A_N})\). Ce système n'admet de solution non triviale que si son déterminant est nul. L'équation correspondante donne les modes propres. En réinjectant les modes propres dans le système linéaire, on peut trouver le rapport de leurs amplitudes.
+ \item S'il existe des frottements dans le système, les modes propres peuvent tendre vers zéro de manière apériodique ou pseudopériodique.
+\end{enumerate}
+\subsection{Phénomènes de battements}\label{s:battements}
+Pour observer des battements, il faut visualiser la somme de deux signaux sinusoïdaux de \textbf{fréquences voisines} et de \textbf{même amplitude}.
+
+Supposons que \(K'\ll K\), de sorte que les oscillateurs soient faiblement couplés et que les pulsations propres soient très voisines. En effet, pour \(K'\ll K\), les deux pulsations
+\[
+ \omega'=\sqrt{\frac{K}{m}}\qquad\text{et}\qquad
+ \omega''=\sqrt{\frac{K+2K'}{m}}
+\]
+sont proches.
+
+Supposons par ailleurs qu'à \(t=0\),
+\[
+ \boldsymbol{\xi_1(0)=a},\qquad \boldsymbol{\xi_2(0)=0},\qquad \dot{\xi}_1(0)=0,\qquad \dot{\xi}_2(0)=0.
+\]
+Ces conditions impliquent \(A'=A''=a\) et \(\varphi'=\varphi''=0\). Par conséquent :
+\begin{cadre}
+\[
+ \begin{aligned}
+ \xi_1(t)&=\frac{a}{2}\cos(\omega't)+\frac{a}{2}\cos(\omega''t)
+   =a\cos\!\left(\frac{\omega''-\omega'}{2}\,t\right)
+     \cos\!\left(\frac{\omega''+\omega'}{2}\,t\right),\\[3pt]
+ \xi_2(t)&=\frac{a}{2}\cos(\omega't)-\frac{a}{2}\cos(\omega''t)
+   =a\sin\!\left(\frac{\omega''-\omega'}{2}\,t\right)
+     \sin\!\left(\frac{\omega''+\omega'}{2}\,t\right).
+ \end{aligned}
+\]
+\end{cadre}
+\begin{center}
+ \begin{minipage}{.97\linewidth}
+ \centering\battement{1}\par\nobreak
+ {\small\itshape Évolution de \(\xi_1(t)\).\par}
+ \vspace{6pt}
+ \battement{2}\par\nobreak
+ {\small\itshape Évolution de \(\xi_2(t)\).\par}
+ \end{minipage}
+\end{center}
+\remaq l'amplitude d'un oscillateur est maximale lorsque celle de l'autre est minimale : les deux modulations sont en quadrature.
+
+\Needspace{12\baselineskip}
+\section{Régime forcé}\label{p:force}
+\subsection{Mise en équation / résolution}\label{s:forcecalcul}
+Supposons qu'une force supplémentaire \(F_1\cos(\omega t)\) soit appliquée à la masse (1). Les nouvelles équations du mouvement sont :
+\begin{cadre}
+\[
+ \begin{aligned}
+ \ddot{\xi}_1+\frac{K+K'}{m}\xi_1-\frac{K'}{m}\xi_2&=\frac{F_1}{m}\cos(\omega t),\\[2pt]
+ \ddot{\xi}_2+\frac{K+K'}{m}\xi_2-\frac{K'}{m}\xi_1&=0.
+ \end{aligned}
+\]
+\end{cadre}
+\sstit{Résolution}
+\[
+ \xi_1(t)=\mathit{RL}_1+\mathit{RF}_1,\qquad
+ \xi_2(t)=\mathit{RL}_2+\mathit{RF}_2.
+\]
+Nous nous intéressons aux régimes forcés sinusoïdaux \(\mathit{RF}_1\) et \(\mathit{RF}_2\), à la pulsation \(\omega\). Cela revient à supposer la présence de frottements pour que les régimes libres tendent vers zéro. On néglige toutefois ces frottements dans le calcul des régimes forcés.
+
+En régime sinusoïdal forcé à la pulsation \(\omega\), on travaille dans \(\mathbb{C}\) avec les grandes amplitudes complexes :
+\[
+ F_1(t)\longrightarrow\phas{F_1}=F_1,\qquad
+ \xi_1(t)\longrightarrow\phas{\xi_1}=A_1\mathrm{e}^{\jj\varphi_1},\qquad
+ \xi_2(t)\longrightarrow\phas{\xi_2}=A_2\mathrm{e}^{\jj\varphi_2}.
+\]
+Le système d'équations différentielles devient :
+\[
+ \begin{aligned}
+ \left(-\omega^2+\frac{K+K'}{m}\right)\phas{\xi_1}
+       -\frac{K'}{m}\phas{\xi_2}&=\frac{F_1}{m},\\[2pt]
+ \left(-\omega^2+\frac{K+K'}{m}\right)\phas{\xi_2}
+       -\frac{K'}{m}\phas{\xi_1}&=0.
+ \end{aligned}
+\]
+Après résolution, on obtient les amplitudes complexes :
+\[
+ \phas{\xi_1}=\frac{F_1(-m\omega^2+K+K')}{(-m\omega^2+K+K')^2-K'^2},
+ \qquad
+ \phas{\xi_2}=\frac{F_1 K'}{(-m\omega^2+K+K')^2-K'^2}.
+\]
+En repassant aux grandeurs réelles, il vient :
+\begin{cadre}
+\[
+ \begin{aligned}
+ \xi_1(t)&=\frac{F_1(-m\omega^2+K+K')}{(-m\omega^2+K+K')^2-K'^2}\cos(\omega t),\\[3pt]
+ \xi_2(t)&=\frac{F_1 K'}{(-m\omega^2+K+K')^2-K'^2}\cos(\omega t).
+ \end{aligned}
+\]
+\end{cadre}
+\subsection{Résonances}\label{s:resonances}
+\pairecourbes{0}
+On constate qu'il y a résonance pour des pulsations égales aux pulsations propres.
+
+Pour la masse (1), il y a également une antirésonance pour
+\(\displaystyle \omega=\sqrt{\frac{K+K'}{m}}\). Ce phénomène peut être mis à profit pour supprimer des vibrations parasites.
+
+\Needspace{6\baselineskip}On généralise :
+\begin{cadre}
+Lorsque les frottements sont négligeables, un système d'oscillateurs couplés entre en \textbf{résonance} lorsque la pulsation de l'excitateur est égale à \textbf{une de ses pulsations propres}.
+\end{cadre}
+
+\sstit{Influence des frottements faibles}
+La divergence des amplitudes à la résonance est absurde, notamment parce qu'elle est incompatible avec le modèle linéaire adopté pour exprimer les forces exercées par les ressorts. En présence de frottements faibles, les amplitudes à la résonance sont finies et l'antirésonance est moins prononcée.
+
+\Needspace{5\baselineskip}On admet et on généralise :
+\begin{cadre}
+Des frottements faibles adoucissent les résonances et les antirésonances d'un système d'oscillateurs couplés.
+\end{cadre}
+\pairecourbes{1}
+
+\section*{Conclusion}\phantomsection\label{p:conclusion}\addcontentsline{toc}{section}{Conclusion}
+Les résultats que nous avons obtenus sont valables pour tout type d'oscillateurs couplés, mécaniques ou électriques.
+
+\begin{exemple}
+\examtitle{Exemple d'oscillateurs électriques}
+\begin{center}\circuitcouple\end{center}
+\end{exemple}
+Il faut retenir ce que représente un mode propre, que le régime libre est une superposition des modes propres et que le régime forcé présente des résonances pour les pulsations propres.
+
+Nous retrouverons ce type de résultats lors de l'étude des ondes mécaniques.
+\end{document}

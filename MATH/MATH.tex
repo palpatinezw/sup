@@ -1365,7 +1365,7 @@ Continuité en $a \in U$ un ouvert de $\mathbb{R}^2$
 
 \clearpage
 
-\section{Intégration sur un intervalle quelconque [spé VII]}
+\section{Intégration sur un intervalle quelconque [spé VII] [spé VIII]}
 \subsection{Fonctions continues par morceaux sur un intervalle}
 
 \begin{itemize}
@@ -1415,7 +1415,7 @@ $f : [a, b[ \, \rightarrow \mathbb{K} \in \mathcal{C}_{m}$
     \item Si $f \underset{b}{\sim} (g)$, $\int_{a}^{b}g$ intégrable en $b \iff \int_{a}^{b}f$ intégrable en  $b$
     \begin{itemize}
         \item{} [HP] Sur $[a, b[$, si $f \underset{b}{\sim} g$ et $g$ positive et intégrable, $\int_{x}^{b} f \underset{x \rightarrow b}{\sim} \int_{x}^{b} g$ [Démonstration - par définition epsilon de $f-g =\underset{b}{o} (g)$]
-        \item{} [HP] Sur $[a, b[$, si $f \underset{b}{\sim} g$ et $g$ positive et non-intégrable, $\int_{a}^{x} f \underset{x \rightarrow b}{\sim} \int_{a}^{x} g$ [Démonstration - par définition epsilon de $f-g =\underset{b}{o} (g)$, en découpant l'intégrable en 2 intervalles $[a, c]$ et $[c, b[$]
+        \item{} [HP] Sur $[a, b[$, si $f \underset{b}{\sim} g$ et $g$ positive et non-intégrable, $\int_{a}^{x} f \underset{x \rightarrow b}{\sim} \int_{a}^{x} g$ [Démonstration - par définition epsilon de $f-g =\underset{b}{o} (g)$, en découpant l'intégrable en 2 intervalles $[a, c]$ et $[c, b[$ ($c$ rang fixé par $\epsilon$ et convergence)]
     \end{itemize}
     \item Pour étudier la convergence, on peut faire un développement limité, mais il faut aller jusqu'au premier terme \textbf{de signe fixe} ou intégrable
 \end{itemize}
@@ -1530,9 +1530,18 @@ Alors $\forall k \in \nint{1}{n}$
     \item $(u_n) \not \longrightarrow 0 \implies S_n$ diverge grossièrement
     \item $ (u_n) \text{ converge } \iff \sum (u_{n+1} - u_n) \conv $ - $\sum_{n=0}^{+\infty} (u_{n+1} - u_n) = \underset{n \rightarrow + \infty}{\lim} u_n - u_0$
     \item Si $\sum u_n \et \sum v_n \conv, \sum_{n=0}^{+\infty} (\lambda u_n + v_n) = \lambda \sum_{n=0}^{+\infty} u_n + \sum_{n=0}^{+\infty} v_n $
-    \item Théorème des séries alternées - pour une suite $(a_n)$ réelle de signe alterné, si $(|a_n|)$ est décroissante et $a_n \longrightarrow 0$, alors la séries converge, $S$ de même signe que $a_0$ et $|S| \leq |a_0|$
-    \item Règle de d'Alembert - pour $u_n > 0$, $\frac{u_n}{u_{n+1}} \longrightarrow l$, $\sum u_n$ diverge grossièrement si $l > 1$ et $\sum u_n$ converge si $l < 1$
     \item{} [HP] Transformation d'Abel - $\sum_{k=0}^{n} a_k b_k = b_n S_n + \sum_{k=0}^{n-1} S_k(b_k - b_{k+1})$ - la série $\sum a_k b_k$ CV si $(b_k)$ décroissante de limite nulle et $S_n = \sum a_k$ est bornée [Démonstration - en écrivant $a_k = S_k - S_{k-1}$]
+\end{itemize}
+
+\subsubsection{Théorèmes de convergence}
+
+\begin{itemize}
+    \item Théorème des séries alternées - pour une suite $(a_n)$ réelle de signe alterné, si $(|a_n|)$ est décroissante et $a_n \longrightarrow 0$, alors la séries converge, $S$ de même signe que $a_0$ et $|S| \leq |a_0|$
+    \begin{itemize}
+        \item Notamment, $|R_n| \leq |u_{n+1}|$
+    \end{itemize}
+    \item Règle de d'Alembert - pour $u_n > 0$, $\frac{u_n}{u_{n+1}} \longrightarrow l$, $\sum u_n$ diverge grossièrement si $l > 1$ et $\sum u_n$ converge si $l < 1$
+    
 \end{itemize}
 
 \subsubsection{Propriétés des séries à termes positifs}
@@ -1541,6 +1550,8 @@ Alors $\forall k \in \nint{1}{n}$
     \item $\sum u_n \conv \iff (\sum u_n) \text{ est majorée}$
     \item Si $0 \leq u_n \leq v_n \et (\sum v_n) \conv$, $(\sum u_n) \conv$ et $\sum_{0}^{+\infty} u_n \leq \sum_{0}^{+\infty} v_n$
     \item Pour des SATPs $u_n \sim v_n$, $\sum u_n \et \sum v_n$ sont de même nature
+    \item{} [HP] Si $\sum b_n$ CV et $a_n =o(b_n)$, alors $\sum_{k=n}^{+\infty} a_k =\underset{n\rightarrow+\infty}{o}\left( \sum_{k=n}^{+\infty} b_k \right)$ [Démonstration - définition epsilon de $=o$]
+    \item{} [HP] Si $\sum a_n$ DV et $a_n =o(b_n)$, alors $\sum_{k=0}^{n} a_k =\underset{n\rightarrow+\infty}{o}\left( \sum_{k=0}^{n} b_k \right)$ [Démonstration - définition epsilon de $=o$ avec decoupage au rang $n_0$ fixé par $\epsilon$]
 \end{itemize}
 
 \subsubsection{Propriétés de la convergence absolue}
@@ -1554,7 +1565,7 @@ Alors $\forall k \in \nint{1}{n}$
 \subsection{Comparaison série-intégrale}
 Pour $\sum f(n)$ avec $f$ une fonction continue et décroissante sur $[0, +\infty[$
 
-\[ 0 \leq \int_{n-1}^{n} f(t) \, \dt - f(n) \leq f(n-1) - f(n) \]
+\[ f(n) \leq \int_{n-1}^{n} f(t) \, \dt \leq f(n-1) \]
 
 \[ \int_{0}^{n+1} f \leq  \sum_{k=0}^{n} f(k) \leq f(0) + \int_{0}^{n} f \]
 
@@ -1678,6 +1689,27 @@ Pour $\sum u_n$ CVN,
     \item $\zeta(2) = \sum_{k=1}^{+\infty} \frac{1}{n^2} = \frac{\pi^2}{6}$
     \item $\zeta'(x) = -\sum_{k=1}^{+\infty} \frac{ln(n)}{n^x}$ [Démonstration - Théorème de dérivation terme à terme avec CVN sur tout segment]
     \item $\zeta^{(p)}(x) = (-1)^p\sum_{k=1}^{+\infty} \frac{(ln{n})^p}{n^x}$ 
+\end{itemize}
+
+\clearpage
+
+\section{Séries entières}
+
+\[ \sum a_nz^n \]
+
+\subsection{Lemme d'Abel}
+
+\begin{itemize}
+    \item Si $(a_nz_0^n)$ est bornée, $\forall z$ tel que $|z| < |z_0|, \sum a_n z^n$ ACV
+    \item Si $|a_n|r^n$ est bornée, $|z| < r \implies a_nz^n =\mathcal{O}(|\frac{z}{r}|^n)$
+    \item Rayon de convergence - $\rcv = \sup \{ r \in \mathbb{R}_+ \ligneh (a_nr^n) \text{ est bornée} \}$
+    \begin{itemize}
+        \item $\{ r \in \mathbb{R}_+ \ligneh (a_nr^n) \text{ est bornée} \}$ est un intervalle
+        \item Si $|z| < \rcv, \sum a_nz^n$ est ACV
+        \item Si $|z| > \rcv, \sum a_nz^n$ DVG
+        \item Si $\rcv \in \mathbb{R}_+, D_O(0, \rcv) \subset \mathcal{D} \subset D_F(0, \rcv)$
+        \item Si $\rcv = +\infty, \mathcal{D} = \mathbb{C}$
+    \end{itemize}
 \end{itemize}
 
 \clearpage
