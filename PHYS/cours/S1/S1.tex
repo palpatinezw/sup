@@ -1,0 +1,986 @@
+% Compilation : pdflatex S1.tex (deux fois).
+% Document autonome : texte, formules et figures TikZ modifiables.
+% Le corps du cours commence à la ligne contenant la commande de début du document.
+% Les figures TikZ se trouvent dans le corps du cours, à côté du texte correspondant.
+% Les graphiques sont tracés à partir des fonctions données dans le texte.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[provide=*,french]{babel}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,esint,array,tabularx}
+\usepackage{geometry}
+\geometry{left=15mm,right=15mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm}
+\usepackage{fancyhdr,lastpage,tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,decorations.pathmorphing,decorations.markings,patterns,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem,titlesec,needspace,hyperref}
+\hypersetup{hidelinks,pdftitle={Ondes mécaniques unidimensionnelles dans les solides déformables},pdfsubject={Cours de physique}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize Physique S1 - Ondes unidimensionnelles}
+\fancyhead[R]{\small\thepage/\pageref{LastPage}}
+\fancyfoot[R]{\small PC-PC*}
+\renewcommand{\headrulewidth}{0pt}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.25pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\AtBeginEnvironment{center}{\setlength{\topsep}{4pt}\setlength{\partopsep}{0pt}}
+\setlist[itemize]{leftmargin=5mm,itemsep=3pt,topsep=3pt,label=\(\rightarrow\)}
+\setlist[enumerate]{leftmargin=6mm,itemsep=3pt,topsep=3pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{.4em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{.4em}{}[\titlerule]
+\titleformat{\subsubsection}{\normalsize\bfseries}{\alph{subsubsection})}{.5em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+\newtcolorbox{cadre}[1][]{enhanced,sharp corners,colback=white,colframe=black,boxrule=1.1pt,left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt,#1}
+\newif\ifinexample
+\newtcolorbox{exemple}[1][]{enhanced,breakable,before upper={\inexampletrue},lines before break=3,sharp corners,colback=white,colframe=black,boxrule=.7pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=7pt,after skip=7pt,#1}
+\tcbset{etoiles/.style={width=\dimexpr\linewidth-24mm\relax,overlay={\node[anchor=west,inner sep=0pt,font=\small] at ([xshift=2mm]frame.east) {\(#1\)};}}}
+\newcommand{\zone}[1]{\tikz[baseline=(z.base)]\node[draw,circle,inner sep=1pt,font=\scriptsize,minimum size=3.5mm](z){#1};}
+\newcommand{\ux}{\vec u_x}\newcommand{\uy}{\vec u_y}\newcommand{\uz}{\vec u_z}
+\newcommand{\titr}[1]{\par\ifinexample\else\Needspace{4\baselineskip}\fi\textbf{\underline{#1}}\par\nopagebreak[3]}
+\newcommand{\planpart}[2]{\par\vspace{5pt}{\bfseries #1. #2}\par}
+\newcommand{\plansub}[2]{\hspace*{7mm}{\itshape #1) #2}\par}
+\newcommand{\plansubsub}[1]{\hspace*{15mm}{\itshape #1}\par}
+\tikzset{>=Stealth,every node/.style={font=\small},flow/.style={thick,->},edge/.style={thick}}
+\newcommand{\stars}[1]{\mathord{\star}\ifnum#1>1\mkern5mu\mathord{\star}\fi\ifnum#1>2\mkern5mu\mathord{\star}\fi\ifnum#1>3\mkern5mu\mathord{\star}\fi\ifnum#1>4\mkern5mu\mathord{\star}\fi\ifnum#1>5\mkern5mu\mathord{\star}\fi\ifnum#1>6\mkern5mu\mathord{\star}\fi}
+\newenvironment{result}[1][4]{\begin{cadre}[etoiles={\stars{#1}}]}{\end{cadre}}
+\newcommand{\fig}[1]{\begin{center}#1\end{center}}
+\newcommand{\examtitle}[1]{\textbf{#1}\par\nobreak}
+
+\newcommand{\remaq}{\par\textbf{Remarque :} }
+\newcommand{\bmath}[1]{\begin{cadre}\[#1\]\end{cadre}}
+\newcommand{\planP}[2]{\planpart{#1}{\nameref{#2}}}
+\newcommand{\planS}[2]{\plansub{#1}{\nameref{#2}}}
+\newcommand{\planSS}[2]{\plansubsub{#1) \nameref{#2}}}
+\newcommand{\deuxcol}[3]{\par\noindent
+  \begin{minipage}[c]{#1\linewidth}\centering #2\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-6mm\relax}#3\end{minipage}\par}
+\newcommand{\unite}[1]{\,\mathrm{#1}}
+\definecolor{rougechamp}{RGB}{169,41,48}
+\definecolor{violetel}{RGB}{126,50,148}
+\definecolor{bleurep}{RGB}{42,76,144}
+\definecolor{vertcour}{RGB}{29,112,72}
+\tikzset{fleche/.style={semithick,-{Stealth[length=2.15mm,width=1.65mm]}},
+ courant/.style={fleche,vertcour}, champ/.style={fleche,rougechamp},
+ electron/.style={fleche,violetel},
+ cote/.style={thin,{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}},
+ pet/.style={font=\small,inner sep=1.6pt}}
+\newcommand{\phas}[1]{\underline{#1}}
+\newcommand{\jj}{\mathrm j}
+\newcommand{\sstit}[1]{\par\Needspace{3\baselineskip}\textbf{#1}\par\nopagebreak[3]}
+\newtcbox{\formulecourte}{on line,enhanced,sharp corners,colback=white,
+ colframe=black,boxrule=1.1pt,boxsep=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\raggedbottom
+
+\newcommand{\dd}{\mathrm d}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\expt}[1]{\mathrm e^{#1}}
+\newcommand{\imp}[2]{\begin{result}[#1]\[#2\]\end{result}}
+\newcommand{\cad}[1]{\begin{cadre}#1\end{cadre}}
+\newcommand{\analyse}{\par\textbf{Analyse dimensionnelle :} }
+\newcommand{\appnum}{\par\textbf{Application numérique :} }
+\newcommand{\figs}[1]{\begin{center}\begin{tikzpicture}[line cap=round,line join=round]#1\end{tikzpicture}\end{center}}
+\newcommand{\cste}{\mathrm{cste}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\setcounter{tocdepth}{3}
+\begin{document}
+{\raggedright\fontsize{27}{31}\selectfont\bfseries Ondes mécaniques unidimensionnelles dans les solides déformables\par}
+{\setlength{\parskip}{1.1pt}
+ \planP{I}{s:ale}
+ \planS{1}{s:tige}
+ \planSS{a}{s:tigemod}\planSS{b}{s:tigeeq}\planSS{c}{s:continu}\planSS{d}{s:infini}
+ \planS{2}{s:corde}\planSS{a}{s:cordemod}\planSS{b}{s:cordeeq}
+ \planS{3}{s:eqale}
+ \planP{II}{s:sol}
+ \planS{1}{s:opp}\planSS{a}{s:generale}\planSS{b}{s:oppinterp}
+ \planS{2}{s:opph}\planSS{a}{s:opphdef}\planSS{b}{s:opphprop}\planSS{c}{s:opphutil}
+ \planS{3}{s:os}\planSS{a}{s:osdef}\planSS{b}{s:osprop}\planSS{c}{s:osutil}
+ \planP{III}{s:libres}
+ \planS{1}{s:modes}\planS{2}{s:libresgen}
+ \planP{IV}{s:forcees}
+ \planP{V}{s:jonction}
+ \planS{1}{s:impedance}\planS{2}{s:coeff}
+ \par\vspace{5pt}\textbf{\hyperref[s:complement]{Compléments -- Ondes sonores sur une tige solide}}\par}
+\smallskip
+% Introduction et I.1. Le complément des dernières feuilles est intégré en d).
+\begin{cadre}
+Une onde est un champ scalaire ou vectoriel dont les dépendances spatiales ou temporelles sont couplées par une ou plusieurs équations aux dérivées partielles, de telle sorte que l'information récupérée en un point \(M\) restitue, au moins partiellement, l'information en un autre point \(S\).
+\end{cadre}
+Dans ce chapitre, on considère un champ scalaire \(s(x,t)\) qui ne dépend que d'une coordonnée cartésienne.
+En 1747, d'Alembert, père fondateur de la physique des ondes, a établi une équation reliant les dérivées spatiales et temporelles. Cette équation porte aujourd'hui son nom.
+
+\section{Équation de d'Alembert unidimensionnelle}\label{s:ale}
+\subsection{Ondes sonores longitudinales dans une tige solide}\label{s:tige}
+\deuxcol{.39}{\begin{tikzpicture}[x=.84cm,y=.68cm]
+\foreach \y/\len/\mat in {1.6/4.2/Fe,.8/4.2/Cu,0/2.7/Cu}{\draw[bleurep,thick] (0,\y) rectangle (\len,\y+.36);\node[font=\scriptsize] at (.5*\len,\y+.18){\mat};\draw[fleche] (-.7,\y+.18)--(-.1,\y+.18);}
+\draw[cote] (0,2.25)--(4.2,2.25) node[midway,above]{$L$};\draw[cote] (0,-.32)--(2.7,-.32) node[midway,below]{$L'$};
+\end{tikzpicture}}{Lorsqu'on frappe l'extrémité de ces solides, on entend un son différent selon leur longueur et leur matériau.}
+\subsubsection{Modélisation}\label{s:tigemod}
+On modélise le solide par un réseau cristallin. On considère un cristal de forme cubique, de pas \(d\). Lorsqu'on le frappe avec un marteau, on le comprime légèrement. Le \textbf{couplage} entre les atomes du réseau cristallin permet la propagation de la compression.
+\figs{
+\begin{scope}[x=1.85cm,y=.8cm]
+\node[anchor=east] at (-.64,1.04){Au repos};
+\node[anchor=east] at (-.64,-1.24){Onde sonore};
+\draw[dotted,->] (-.3,-1.24)--(3.65,-1.24) node[right]{$x$};
+\foreach \i/\q/\sh in {0/{n-1}/-.26,1/n/.16,2/{n+1}/.28,3/{n+2}/.42}{
+ \draw[densely dotted,black!55] (\i,1.38)--(\i,-1.25);
+ \foreach \h in {.62,1.28}{\fill (\i,\h) circle[radius=1.5pt];}
+ \node[fill=white,inner sep=.8pt] at (\i,.31){$x_{\q}$};
+ \draw[champ] (\i,-1.24)--(\i+\sh,-1.24);\fill[rougechamp] (\i+\sh,-1.24) circle[radius=1.4pt];
+ \node[below=1.5pt,rougechamp] at (\i+\sh,-1.24){$\xi_{\q}$};
+}
+\foreach \i in {0,1,2}{\foreach \h in {.62,1.28}{\draw[bleurep,decorate,decoration={zigzag,amplitude=1.1mm,segment length=2.4mm}] (\i,\h)--(\i+1,\h);}}
+\node at (.5,1.61){$k,\ell_0$};
+\draw[dotted,->] (-.12,.96)--(3.55,.96) node[right]{$x$};
+\draw[cote,bleurep] (0,-.13)--(1,-.13) node[midway,below]{$d$};
+\end{scope}}
+On modélise le réseau par une \textbf{chaîne infinie d'oscillateurs}. Ce modèle est valable pour de petits déplacements devant \(d\)~: au voisinage de l'équilibre, la courbe de l'énergie potentielle est proche d'une parabole, comme pour un ressort. La longueur à vide vaut \(\ell_0=d\), de l'ordre de l'ångström.
+\figs{
+\begin{scope}[x=.94cm,y=.73cm]
+\draw[thick] (0,.8)--(3.0,.8) (0,1.36)--(3,1.36);\draw (3,1.08) ellipse (.11 and .28);\draw[very thick] (0,.68)--(0,1.5);\foreach \q in {0,...,4}{\draw (-.14,.6+.18*\q)--(0,.78+.18*\q);}
+\node[right] at (3.25,1.1){section \(S\)};
+\draw[cote] (0,.47)--(3,.47) node[midway,below]{$L$};
+\draw[thick] (0,-.7)--(3.53,-.7) (0,-.17)--(3.53,-.17);\draw (3.53,-.435) ellipse (.11 and .265);
+\draw[dashed] (3,.37)--(3,-.05) (0,.37)--(0,-.09);
+\draw[cote] (3,.05)--(3.53,.05) node[midway,above,font=\scriptsize]{$\Delta L$};\draw[champ] (3.55,-.44)--(4.48,-.44) node[right]{$\vec F$};
+\draw[cote] (0,-1.0)--(3.53,-1.0) node[midway,below]{$L+\Delta L$};\end{scope}
+\begin{scope}[shift={(7.0,-.74)},x=.95cm,y=.76cm]
+\draw[->] (0,0)--(3.9,0) node[right]{$\Delta L/L$};\draw[->] (0,0)--(0,3.35) node[above]{$F/S$};
+\draw[rougechamp,semithick] (0,0)--(2.05,3);
+\draw[bleurep,thick] (0,0).. controls (.57,.83) and (1.05,1.60)..(1.47,2.02).. controls (2.12,2.72) and (2.60,2.37)..(2.76,2.20);
+\draw[vertcour,dashed] (.8,0)--(.8,1.16);\draw[cote,vertcour] (0,-.23)--(.8,-.23);
+\node[below right,vertcour,font=\scriptsize] at (-.12,-.36){Zone élastique (linéaire)};
+\end{scope}}
+\bmath{\frac FS=E\,\frac{\Delta L}{L}.}
+\(E\) est le module de Young. Unité~: \(\mathrm{Pa}\).
+Pour le fer, \(E=2\times10^{11}\unit{Pa}\).
+\deuxcol{.41}{\begin{tikzpicture}[x=.94cm,y=.80cm]
+\foreach \y/\len in {1.25/3.15,-.70/3.95}{
+ \draw (0,\y)--(\len,\y)--(\len+.54,\y+.38)--(.54,\y+.38)--cycle;
+ \draw (0,\y)--(0,\y-.62)--(\len,\y-.62)--(\len,\y)
+       (\len+.54,\y+.38)--(\len+.54,\y-.24)--(\len,\y-.62);
+ % Les cinq atomes gardent les mêmes abscisses relatives dans les deux états.
+ \foreach \j in {1,...,5}{\fill[rougechamp] ({.27+\j*\len/6},\y+.19) circle[radius=1.15pt];}
+ \foreach \prof in {.22,.76}{\foreach \rang in {.19,.79}{
+   \coordinate (atome) at ({\len+.54*\prof},{\y+.38*\prof-.62*\rang});
+   \ifdim\y pt<0pt
+     \draw[rougechamp,line width=.48pt,-{Stealth[length=1.25mm,width=.90mm]}]
+       (atome)--++(.35,0);
+   \fi
+   \fill[rougechamp] (atome) circle[radius=.9pt];
+ }}
+}
+\draw[cote,rougechamp] (.05,1.91)--(3.10,1.91) node[midway,above]{$N$ ressorts};
+\draw[cote,rougechamp] (3.91,1.01)--(3.91,1.63) node[midway,right]{$d$};
+\draw[cote] (0,.40)--(3.15,.40) node[midway,below]{$L$};
+\draw[cote] (0,-1.53)--(3.95,-1.53) node[midway,below]{$L+\Delta L$};
+\draw[champ] (5.20,-.82)--(6.11,-.82) node[right]{$\vec F$};
+\end{tikzpicture}}{Pour \(N\) ressorts successifs, \(L=N\ell_0=Nd\). Lorsque chaque ressort s'allonge de \(\Delta\ell\), on a \(L+\Delta L=Nd+N\Delta\ell\).}
+\textbf{Système~:} les atomes de la face droite, à l'équilibre.
+\[
+ N_{\text{droite}}\,k(\ell-\ell_0)=F,\qquad
+ \frac{S}{d^2}k\Delta\ell=F=ES\,\frac{\Delta L}{L}.
+\]
+\[
+ \frac{S}{d^2}k\frac{\Delta L}{N}=ES\frac{\Delta L}{L},
+ \qquad \frac{Sk\Delta L}{dL}=ES\frac{\Delta L}{L}.
+\]
+\bmath{E=\frac{k}{d}.}
+\appnum \(k=Ed\simeq410\unit{N\,m^{-1}}\).
+
+\subsubsection{Mise en équations}\label{s:tigeeq}
+\textbf{Système~:} le \(n\)-ième atome, de masse \(m\).\par
+Au repos, \(x_n=nd\). En mouvement, \(x_n(t)=nd+\xi_n(t)\).
+Le principe fondamental de la dynamique projeté sur \((Ox)\) donne~:
+\[
+ m\ddot\xi_n=k(\ell_0+\xi_{n+1}-\xi_n-\ell_0)-k(\ell_0+\xi_n-\xi_{n-1}-\ell_0).
+\]
+\bmath{m\ddot\xi_n=k\bigl(\xi_{n+1}+\xi_{n-1}-2\xi_n\bigr).}
+
+\subsubsection{Approximation des milieux continus}\label{s:continu}
+\begin{result}[4]Le pas \(d\) est très petit devant la distance caractéristique \(D\) de l'onde sonore~: \(\boldsymbol{d\ll D}\).\end{result}
+Le pas \(d\) vaut quelques ångströms. Les fréquences des ondes sonores atteignent environ \(20\unit{kHz}\) au plus~; la vitesse de propagation est voisine de \(1\,400\unit{m\,s^{-1}}\). On obtient donc \(D\simeq0{,}2\unit m\). Cette approximation est peu contraignante.
+\figs{
+\begin{scope}[x=.9cm,y=.68cm]
+\draw[->] (-.22,0)--(9.0,0) node[right]{$x_n$};\draw[->] (-.2,-.12)--(-.2,2.35) node[above]{$\xi_n$};
+\draw[dashed,bleurep] plot[domain=0:8,samples=60](\x,{1.14+.94*sin(22.5*\x)}) node[right]{$\xi(x,t)$};
+\foreach \u/\s in {0/{n-4},1/{n-3},2/{n-2},3/{n-1},4/n,5/{n+1},6/{n+2},7/{n+3},8/{n+4}}{
+ \draw[champ] (\u,0)--(\u,{1.14+.94*sin(22.5*\u)});\node[below,rougechamp,font=\scriptsize] at (\u,0){$x_{\s}$};}
+\draw[cote,bleurep] (0,-.6)--(8,-.6) node[midway,below]{$D$};
+\end{scope}}
+Sous l'hypothèse \(d\ll D\), on définit une fonction \(\xi(x,t)\) de classe \(\mathcal C^2\) telle que
+\bmath{\xi(nd,t)=\xi_n(t).}
+\[
+ \ddot\xi_n(t)=\left.\pdd{\xi}{t}(x,t)\right|_{x=x_n=nd}.
+\]
+\[
+\begin{aligned}
+ \xi_{n+1}(t)&=\xi(nd+d,t)=\xi(nd,t)+d\left.\pd{\xi}{x}\right|_{x_n}
+                   +\frac{d^2}{2}\left.\pdd{\xi}{x}\right|_{x_n},\\
+ \xi_{n-1}(t)&=\xi(nd-d,t)=\xi(nd,t)-d\left.\pd{\xi}{x}\right|_{x_n}
+                   +\frac{d^2}{2}\left.\pdd{\xi}{x}\right|_{x_n},\\
+ \xi_n(t)&=\xi(nd,t).
+\end{aligned}
+\]
+L'équation \(m\ddot\xi_n=k(\xi_{n+1}+\xi_{n-1}-2\xi_n)\) devient
+\[
+ m\left.\pdd{\xi}{t}\right|_{x_n}=kd^2\left.\pdd{\xi}{x}\right|_{x_n}.
+\]
+\bmath{\pdd{\xi}{t}=\frac{kd^2}{m}\pdd{\xi}{x}.}
+Comme \(E=k/d\), on a \(k=Ed\), d'où \(kd^2/m=Ed^3/m=E/\mu\).
+\imp{4}{\pdd{\xi}{t}=\frac{E}{\mu}\pdd{\xi}{x}.}
+Le champ \(\xi(x,t)\) décrit une \textbf{onde longitudinale}~: la direction d'oscillation est parallèle à la direction de propagation.
+
+\subsubsection{Utilisation d'un système infinitésimal}\label{s:infini}
+% Le manuscrit place cette démonstration après la dernière application.
+\deuxcol{.53}{\begin{tikzpicture}[x=1cm,y=.72cm]
+\foreach \h in {0,.75,-.7,-1.45}{\draw (0,\h)--(6,\h);}
+\fill[pattern=north east lines,pattern color=violetel!65] (1.55,0) rectangle (3.65,.75);
+\foreach \x/\lab in {1.55/x,3.65/{x+\dd x}}{\draw[violetel] (\x,0)--(\x,.75);\node[below,font=\scriptsize] at (\x,0){$\lab$};\draw[violetel,dashed] (\x,-.7)--(\x,-1.45);}
+\foreach \x in {2.15,4.65}{\draw[violetel,thick] (\x,-.7)--(\x,-1.45);}
+\draw[violetel,->] (1.55,-1.60)--(2.15,-1.60) node[midway,below=2pt]{$\xi(x,t)$};
+\draw[violetel,->] (3.65,-1.60)--(4.65,-1.60) node[midway,below=2pt]{$\xi(x+\dd x,t)$};
+\end{tikzpicture}}{\textbf{Système~:} un tronçon de tige compris entre \(x\) et \(x+\dd x\), de section \(S\).}
+\deuxcol{.36}{\begin{tikzpicture}[x=.8cm,y=.65cm]\draw[very thick] (0,-.14)--(0,1.13);\draw (0,.3)--(2.55,.3) (0,.83)--(2.55,.83);\draw (2.55,.565) ellipse (.13 and .265);\node[above] at (2.55,.83){$S$};\draw[champ] (2.55,.565)--(3.55,.565) node[right]{$\vec F$};\end{tikzpicture}}{La loi de Hooke s'écrit \(\displaystyle\frac FS=E\,\frac{\Delta L}{L}\).}
+L'élongation du système vaut
+\[
+ \bigl(\dd x+\xi(x+\dd x,t)-\xi(x,t)\bigr)-\dd x
+ =\xi(x+\dd x,t)-\xi(x,t)=\pd{\xi}{x}\,\dd x.
+\]
+La force exercée par la partie droite sur la partie gauche est
+\(F(x,t)=ES\,\dfrac{(\partial\xi/\partial x)\,\dd x}{\dd x}\). Ainsi,
+\bmath{F(x,t)=ES\pd{\xi}{x}.}
+\textbf{Bilan des forces sur le tronçon de tige~:}
+\begin{itemize}
+\item À droite, la force algébrique exercée sur le tronçon est \(F(x+\dd x,t)\).
+\item À gauche, elle vaut \(-F(x,t)\).
+\end{itemize}
+Le théorème de la quantité de mouvement appliqué au système considéré donne
+\[
+ (\mu S\,\dd x)\underbrace{\pdd{\xi}{t}}_{\substack{\text{approximation de}\\\text{l'accélération du système}}}
+ = F(x+\dd x,t)-F(x,t)=\pd{F}{x}\,\dd x.
+\]
+Il vient \(\displaystyle \mu S\pdd{\xi}{t}=ES\pdd{\xi}{x}\), soit
+\bmath{\pdd{\xi}{t}=\frac{E}{\mu}\pdd{\xi}{x}.}
+On retrouve l'équation de d'Alembert.
+\subsection{Ondes transversales sur une corde vibrante}\label{s:corde}
+\figs{
+\draw[bleurep,thick] (-.25,0).. controls (.2,0) and (.2,.58)..(.65,.5).. controls (1.3,.46) and (1.25,-.40)..(2.1,-.28).. controls (2.9,-.3) and (3,.46)..(3.75,.40).. controls (4.4,.32) and (4.28,-.29)..(4.95,-.20).. controls (5.55,-.17) and (5.65,.45)..(6.32,.37).. controls (6.95,.36) and (6.9,-.25)..(7.5,-.05).. controls (8,.17) and (8.18,.54)..(8.65,.48);
+\foreach \x/\oy/\ty in {.65/.08/.42,2.1/.09/-.22,3.75/.05/.33,4.95/.14/-.14,6.32/.02/.30}{\draw[bleurep,->] (\x,\oy)--(\x,\ty);}
+\filldraw[fill=black!20] (8.63,.19) circle (.29);\draw[bleurep,thick] (8.65,.48) arc[start angle=88,end angle=0,radius=.29]--(8.94,-1.11);
+\draw[champ] (8.65,.60)--(8.02,.60) node[midway,above]{$T$};\draw[champ] (9.04,-.82)--(9.04,-.27) node[midway,right]{$T$};
+\draw[pattern=north east lines] (8.64,-1.12) rectangle (9.24,-1.42) node[right]{$m$};
+\draw[->] (8.94,-1.46)--(8.94,-1.95);}
+Pour une \textbf{onde transversale}, la direction d'oscillation est perpendiculaire à la direction de propagation.
+\figs{\draw[->] (0,0)--(4.85,0) node[right]{$x$};\draw[->] (0,0)--(0,1.58) node[above]{$y$};
+\draw[bleurep,thick] (0,.58).. controls (.85,1.26) and (1.15,1.2)..(1.55,1).. controls (2.25,.78) and (2.5,.51)..(2.9,.61).. controls (3.4,.6) and (3.68,1.05)..(4.33,1.19);
+\draw[fleche] (2.7,.02)--(2.7,.60) node[midway,right]{$y(x,t)$};}
+\subsubsection{Modélisation}\label{s:cordemod}
+\begin{enumerate}[label={},leftmargin=0pt,labelwidth=0pt,labelsep=0pt]
+\item \textbf{Hypothèse \arabic{enumi}.}\enspace La corde est \textbf{homogène et inextensible}. Sa longueur est fixe et sa masse volumique est la même partout. La masse linéique \(\mu_L\) est uniforme~: \(\dd m=\mu_L\,\dd\ell\).
+\item \textbf{Hypothèse \arabic{enumi}.}\enspace La corde est \textbf{sans raideur}, c'est-à-dire infiniment souple. Aucune énergie n'est nécessaire pour la plier, ce qui se traduit par l'absence de moments de forces.
+\figs{\draw[thick] (-2,-1).. controls (-1.38,-.50) and (-.54,.02)..(0,.34).. controls (.57,.675) and (1.42,1.10)..(2.05,1.29);
+\fill (0,.34) circle(1.5pt);\draw[champ] (0,.34)--(-.90,-.20) node[midway,above left]{$\vec T_{\mathrm{g}\to\mathrm{d}}$};
+\draw[electron] (0,.34)--(.98,.92) node[midway,below right]{$\vec T_{\mathrm{d}\to\mathrm{g}}$};
+\node at (-.74,-.95){(gauche)};\node at (1.7,-.22){(droite)};}
+Les deux tensions sont égales en norme, opposées et \textbf{tangentes à la corde}~:
+\(\vec T_{\mathrm{d}\to\mathrm{g}}=-\vec T_{\mathrm{g}\to\mathrm{d}}\).
+Dans la suite du cours, on adopte la convention
+\bmath{\vec T(M,t)=\vec T_{\mathrm{d}\to\mathrm{g}}(M,t).}
+\item \textbf{Hypothèse \arabic{enumi}.}\enspace Le \textbf{poids de la corde est négligeable devant la tension}~: \(mg\ll T\).
+\figs{\begin{scope}[x=.8cm,y=.7cm]\draw (-.45,.06)--(0,.1) (3,.1)--(3.45,.16);
+\draw[rougechamp,thick] (0,.1)..controls (.7,-1.26) and (2.3,-1.26)..(3,.1);
+\fill (0,.1) circle(1.6pt) (3,.1) circle(1.6pt);\node[below] at (1.5,-1.0){Poids non négligeable};
+\begin{scope}[shift={(5.5,0)}]\draw (-.45,-.03)--(0,.1) (3,.1)--(3.45,.17);
+\draw[rougechamp,thick] (0,.1)--(3,.1);\fill (0,.1) circle(1.6pt) (3,.1) circle(1.6pt);
+\node[below] at (1.5,-1.0){Corde suffisamment tendue};\end{scope}\end{scope}}
+La corde est alors \textbf{horizontale au repos}.
+\begin{exemple}\examtitle{Exemple~: instruments de musique à cordes}
+Pour une guitare, \(T\simeq100\unit N\), \(m\simeq1\unit g\) et \(mg\simeq10^{-2}\unit N\).\end{exemple}
+\item \textbf{Hypothèse \arabic{enumi}.}\enspace Les éléments de corde ont de \textbf{petits mouvements verticaux}.
+\figs{\draw[->] (-.7,0)--(5.1,0) node[right]{$Ox$};
+\draw[rougechamp,thick] (1.5,0)--(2.8,0) (1.5,.64)--(2.8,1.2);
+\draw[dashed] (1.5,-.13)--(1.5,.64) (2.8,-.13)--(2.8,1.2);
+\node[below] at (1.5,-.06){$x$};\node[below] at (2.8,-.06){$x+\dd x$};
+\draw[champ] (2.14,.08)--(2.14,.86);\node[left,font=\scriptsize] at (1.43,.68){Mouvement vertical};
+\node[right] at (2.9,.82){$y(x,t)$};\node[right,font=\scriptsize] at (3,.22){au repos};}
+Le déplacement vérifie \(y\ll L\).
+
+\item \textbf{Hypothèse \arabic{enumi}.}\enspace L'angle \(\alpha(x,t)\) que fait la corde avec l'horizontale est petit~: \(\alpha(x,t)\ll1\).
+\figs{\draw[->] (0,0)--(6,0) node[right]{$x$};
+\draw[rougechamp,thick] (.20,.38)..controls (1.25,1.18) and (1.82,.35)..(2.55,.81)..controls (3.23,1.31) and (4.5,1.40)..(5.55,1.71);
+\draw[dashed] (2.55,0)--(2.55,.81)--(3.85,.81);\draw[bleurep,->] (3.12,.81) arc(0:29:.57);
+\node[bleurep,right] at (3.17,1.05){$\alpha(x,t)$};\node[below] at (2.55,0){$x$};}
+Les calculs sont menés à l'ordre un en \(\alpha\)~: \(\sin\alpha\simeq\alpha\) et \(\cos\alpha\simeq1\).
+\end{enumerate}
+
+\subsubsection{Mise en équation}\label{s:cordeeq}
+\figs{\draw[->] (0,0)--(6.0,0) node[right]{$x$};
+\draw[bleurep,thick] (1.85,.93).. controls (2.2,1.36) and (2.95,1.86)..(3.65,2.00);
+\foreach \x/\y/\s in {1.85/.93/x,3.65/2.00/{x+\dd x}}{\draw[densely dotted] (\x,0)--(\x,\y);\fill[rougechamp] (\x,\y) circle(1.6pt);\node[below] at (\x,0){$\s$};}
+\draw[champ] (1.85,.93)--(1.14,.15) node[midway,left]{$-\vec T(x,t)$};
+\draw[champ] (3.65,2.0)--(4.85,2.22) node[right]{$\vec T(x+\dd x,t)$};}
+\textbf{Système~:} le tronçon de corde allant de \(x\) à \(x+\dd x\).\par
+\textbf{Masse~:} \(\mu_L\,\dd x\).\par
+\textbf{Bilan des forces sur le tronçon de corde~:}
+\begin{itemize}
+\item À droite, la corde exerce la tension \(\vec T(x+\dd x,t)\).
+\item À gauche, elle exerce la tension \(-\vec T(x,t)\).
+\end{itemize}
+Le théorème de la quantité de mouvement donne
+\[
+ (\mu_L\,\dd x)\pdd{y}{t}\,\uy=\vec T(x+\dd x,t)-\vec T(x,t).
+\]
+La projection sur \((Ox)\) s'écrit
+\[
+ 0=T(x+\dd x,t)\underbrace{\cos(\alpha(x+\dd x,t))}_{\simeq1}
+       -T(x,t)\underbrace{\cos(\alpha(x,t))}_{\simeq1},
+ \qquad 0=T(x,t)-T(x+\dd x,t).
+\]
+\bmath{T(x,t)=T(t)\qquad\text{est indépendante de }x.}
+\deuxcol{.25}{\begin{tikzpicture}[scale=.7]\draw (0,.85)..controls (.4,1.05) and (.35,.66)..(.75,.85)..controls (1.1,1.02) and (1.35,.72)..(1.67,.88)--(2,.88);
+\fill (2,.76) circle (.12);\draw (2.12,.76)--(2.12,-.38);\draw[pattern=north east lines] (1.90,-.38) rectangle (2.34,-.67);\draw[champ] (2.12,-.68)--(2.12,-1.29) node[right]{$mg$};\end{tikzpicture}}{Expérimentalement, avec une masse suspendue ou sur un instrument de musique pour un réglage fixé, la tension \(T(t)=T\) est imposée. Dans la suite, \(T\) est constante, indépendante de \(x\) et de \(t\).}
+La projection du théorème de la quantité de mouvement sur \((Oy)\) donne
+\[
+ \begin{aligned}
+ \mu_L\,\dd x\,\pdd{y}{t}
+ &=T\sin(\alpha(x+\dd x,t))-T\sin(\alpha(x,t))\\
+ &=T\,[\alpha(x+\dd x,t)-\alpha(x,t)]=T\pd{\alpha}{x}\,\dd x.
+ \end{aligned}
+\]
+Ainsi, \(\displaystyle\mu_L\pdd y t=T\pd{\alpha}{x}\). Or \(\alpha\simeq\tan\alpha=\pd y x\),
+d'où \(\displaystyle\mu_L\pdd y t=T\pdd y x\).
+\imp{4}{\pdd y t=\frac{T}{\mu_L}\pdd y x.}
+
+\subsection{Équations de d'Alembert}\label{s:eqale}
+\(s(x,t)=\xi(x,t)\) décrit une onde sonore longitudinale dans une tige solide.
+\(s(x,t)=y(x,t)\) décrit la vibration transversale de la corde~:
+\[
+ \pdd\xi t=\frac E\mu\pdd\xi x,\qquad
+ \pdd y t=\frac T{\mu_L}\pdd y x.
+\]
+\analyse
+\[
+ \mathsf T^2=\left[\frac{\mu_L}{T}\right]\mathsf L^2,\qquad
+ \mathsf T^2=\left[\frac{\mu}{E}\right]\mathsf L^2.
+\]
+Les rapports \(E/\mu\) et \(T/\mu_L\) sont homogènes au carré d'une vitesse. Posons
+\(\displaystyle c=\sqrt{\frac{T}{\mu_L}}\) ou \(\displaystyle c=\sqrt{\frac{E}{\mu}}\).
+\begin{result}[4]\textbf{Équation de d'Alembert}\[\pdd{s}{x}-\frac1{c^2}\pdd{s}{t}=0.\]\end{result}
+C'est une équation aux dérivées partielles \textbf{linéaire}. On en tire les conséquences suivantes~:
+\begin{enumerate}
+\item Le théorème de superposition est valable.
+\item Si l'on excite le système avec une force sinusoïdale de pulsation \(\omega\), on obtient partout un régime sinusoïdal forcé à \(\omega\).
+\item Remplacer \(t\) par \(-t\) ne change pas l'équation de d'Alembert. Cette invariance par inversion du temps traduit la réversibilité.
+\end{enumerate}
+\section{Solutions de l'équation de d'Alembert unidimensionnelle}\label{s:sol}
+\subsection{Ondes planes progressives}\label{s:opp}
+\subsubsection{Solution générale}\label{s:generale}
+La solution générale de l'équation \(\displaystyle \pdd s x=\frac1{c^2}\pdd s t\) s'écrit~:
+\begin{cadre}
+\[
+ s(x,t)=f(x-ct)+g(x+ct).
+\]
+Les fonctions \(f\) et \(g\) sont deux fonctions réelles quelconques de classe \(\mathcal C^2\). On peut aussi écrire~:
+\[
+ s(x,t)=\varphi\!\left(t-\frac{x}{c}\right)+\psi\!\left(t+\frac{x}{c}\right).
+\]
+\end{cadre}
+\sstit{Vérification} Considérons le terme \(f(x-ct)\) et posons \(u=x-ct\). On obtient~:
+\[
+\begin{aligned}
+ \pd s x&=f'(u)\pd u x=f'(u),&
+ \pdd s x&=f''(u)\pd u x=f''(u),\\
+ \pd s t&=f'(u)\pd u t=-cf'(u),&
+ \pdd s t&=-cf''(u)\pd u t=c^2f''(u).
+\end{aligned}
+\]
+On retrouve bien \(\displaystyle\pdd s x=\frac1{c^2}\pdd s t\).
+\subsubsection{Interprétation physique}\label{s:oppinterp}
+Considérons \(f(x-ct)\), ou \(\varphi(t-x/c)\). On a~:
+\[
+ s(x,t)=f(x-ct)=f\!\left(0-c\left(t-\frac{x}{c}\right)\right)=s\!\left(0,t-\frac{x}{c}\right).
+\]
+\figs{
+ \foreach \Y/\X/\lab in {1.8/0/{t=t_0-x/c},0/3/{t=t_0}}{
+  \begin{scope}[yshift=\Y cm]
+   \draw[->] (-1.6,0)--(5.4,0) node[right]{$x$};
+   \draw[->] (0,-.17)--(0,1.22) node[above left]{$s$};
+   \draw[rougechamp,thick] (-1.35,0)--({\X-0.8},0)
+    .. controls ({\X-.42},0) and ({\X-.35},.93) .. (\X,.93)
+    .. controls ({\X+.35},.93) and ({\X+.42},0) .. ({\X+.8},0)--(5,0);
+   \draw (3,.07)--(3,-.07) node[below]{$x$};
+   \node[below left] at (0,0){$0$};
+   \node[anchor=west] at (5.95,.43){$\lab$};
+  \end{scope}}
+}
+\cad{Le signal se propage sans déformation à la vitesse \(\vec v=c\ux\).}
+\begin{cadre}
+Une \textbf{onde plane progressive} (OPP) se propage sans déformation~:
+\begin{itemize}
+\item vers les \(x\) croissants pour \(f(x-ct)\) ou \(\varphi(t-x/c)\), à la vitesse \(c\ux\)~;
+\item vers les \(x\) décroissants pour \(g(x+ct)\) ou \(\psi(t+x/c)\), à la vitesse \(-c\ux\).
+\end{itemize}
+\(c\) est la vitesse de propagation de l'OPP.
+\end{cadre}
+Pour une corde, \(\displaystyle c=\sqrt{\frac{T}{\mu_L}}\)~: la vitesse augmente quand la tension augmente ou quand la masse linéique diminue.
+
+Pour une tige, \(\displaystyle c=\sqrt{\frac E{\mu_0}}\)~: la vitesse augmente quand \(E\) augmente ou quand la masse volumique diminue.
+\begin{result}[4]Les ondes mécaniques se propagent d'autant plus vite que le milieu est \textbf{plus raide} et \textbf{moins inerte}.\end{result}
+\appnum
+\begin{itemize}
+\item Pour la corde la plus aiguë d'une guitare, le diamètre est \(d=0{,}3\unit{mm}\), \(T=100\unit{N}\) et \(\mu=8\times10^3\unit{kg\,m^{-3}}\). On trouve \(c=4\times10^2\unit{m\,s^{-1}}\).
+\item Pour le fer, \(E=2\times10^{11}\unit{Pa}\) et \(\mu=7{,}8\times10^3\unit{kg\,m^{-3}}\). On trouve \(c=5\times10^3\unit{m\,s^{-1}}\).
+\item Pour le béton, \(c=3{,}5\times10^3\unit{m\,s^{-1}}\)~; pour le bois, \(c=4{,}5\times10^3\unit{m\,s^{-1}}\).
+\end{itemize}
+Dans les solides, l'ordre de grandeur est de quelques milliers de mètres par seconde.
+
+\textbf{Remarques~:}
+\begin{enumerate}
+\item Pour une onde plane, \(s(x,t)\) ne dépend que d'une seule coordonnée cartésienne.
+\item La somme des deux OPP n'est pas une OPP.
+\end{enumerate}
+\subsection{Ondes planes progressives harmoniques}\label{s:opph}
+\subsubsection{Définition}\label{s:opphdef}
+\cad{Une \textbf{onde plane progressive harmonique} (OPPH), ou monochromatique, est une OPP pour laquelle \(f\) ou \(g\) est sinusoïdale.}
+
+Dans le sens des \(x\) croissants~:
+\[
+ s(x,t)=f(x-ct)=s_0\cos\bigl[k(x-ct)+\varphi\bigr]
+ =s_0\cos\bigl(kx-\underbrace{kc}_{=\omega}t+\varphi\bigr).
+\]
+\begin{result}[3]Vers les \(x\) croissants~: \(\displaystyle s(x,t)=s_0\cos(kx-\omega t+\varphi)\).\end{result}
+\begin{result}[3]Vers les \(x\) décroissants~: \(\displaystyle s(x,t)=s_0\cos(kx+\omega t+\varphi)\).\end{result}
+\imp{3}{k=\frac{\omega}{c}.}
+\textbf{Remarques~:}
+\begin{enumerate}
+\item Le cosinus est pair~: \(s_0\cos(kx-\omega t+\varphi)=s_0\cos(\omega t-kx-\varphi)\).
+\item L'équation est linéaire~: on peut utiliser la notation complexe pour faciliter les calculs. Pour une onde se propageant vers les \(x\) croissants, on écrit \(s(x,t)=s_0\cos(\omega t-kx+\varphi)\), puis
+\[
+ \underline{s}=s_0\expt{\jj(\omega t-kx+\varphi)}
+ \qquad\text{ou}\qquad
+ \underline{s}=s_0\expt{\jj(kx-\omega t-\varphi)},\qquad
+ s(x,t)=\operatorname{Re}(\underline{s}).
+\]
+\end{enumerate}
+\subsubsection{Propriétés physiques}\label{s:opphprop}
+Une OPPH présente une \textbf{double périodicité}.
+\begin{itemize}
+\item À \(t\) fixé, \(s(x,t)=s_0\cos(\omega t-kx+\varphi)\) est sinusoïdal en \(x\), de pulsation spatiale \(k\).
+\item À \(x\) fixé, \(s(x,t)=s_0\cos(\omega t-kx+\varphi)\) est sinusoïdal en \(t\), de pulsation temporelle \(\omega\).
+\end{itemize}
+{\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\linewidth}{|X|X|}\hline
+\textbf{Périodicité spatiale}&\textbf{Périodicité temporelle}\\ \hline
+Pulsation spatiale (vecteur d'onde)~: \(k\) en \(\mathrm{rad\,m^{-1}}\).&Pulsation temporelle~: \(\omega\) en \(\mathrm{rad\,s^{-1}}\).\\ \hline
+Période spatiale (longueur d'onde)~: \(\lambda=2\pi/k\), en mètres.&Période temporelle~: \(T=2\pi/\omega\), en secondes.\\ \hline
+Fréquence spatiale (nombre d'onde)~: \(\nu=1/\lambda\), en \(\mathrm{m^{-1}}\).&Fréquence temporelle~: \(f=1/T\), en hertz.\\ \hline
+\end{tabularx}\par}
+Les deux périodicités sont liées~:
+\imp{4}{k=\frac{\omega}{c}\quad\Longleftrightarrow\quad\lambda=cT.}
+\remaq Un \textbf{plan d'onde}, ou plan équiphase, est le lieu des points où \(s=\cste\). On a donc \(\omega t-kx+\varphi=\cste'\), soit
+\bmath{x=\frac{\omega}{k}\,t+\cste''.}
+Le front d'onde se déplace à la \textbf{vitesse de phase} \(v_\varphi\), qui est la vitesse de déplacement d'un plan équiphase.
+\figs{\draw[->] (-.7,0)--(6,0) node[right]{$x$};
+ \foreach \X/\t in {1/1,4/2}{\draw[bleurep,fill=bleurep!7] (\X,-.55)--++(.25,.37)--++(0,1.05)--++(-.25,-.37)--cycle;
+ \node[above] at (\X+.15,.89){$t_\t$};}
+ \draw[fleche] (1.7,.45)--(3.55,.45)node[midway,above]{$v_\varphi$};}
+Pour une OPPH, \(\displaystyle v_\varphi=\frac{\omega}{k}=c\).
+\subsubsection{Intérêt des OPPH}\label{s:opphutil}
+Une OPPH n'a pas de réalité physique, car son \textbf{extension spatiale et temporelle est infinie}. Par linéarité, toute OPP est une superposition d'OPPH. Plus généralement, toute solution de l'équation de d'Alembert est une superposition d'OPPH, éventuellement en nombre infini, d'après la décomposition de Fourier~:
+\[
+ s(x,t)=\sum_{\omega}\bigl[A_+(\omega)\cos\bigl(\omega t-kx+\varphi_+(\omega)\bigr)+A_-(\omega)\cos\bigl(\omega t+kx+\varphi_-(\omega)\bigr)\bigr].
+\]
+\subsection{Ondes stationnaires}\label{s:os}
+Les OPP sont adaptées à un milieu de propagation infini, sans réflexion. Pour une corde de longueur finie, l'onde se réfléchit aux extrémités. Par exemple~:
+\[
+ s(x,t)=s_0\cos(\omega t-kx)+s_0\cos(\omega t+kx)
+       =2s_0\cos(\omega t)\cos(kx).
+\]
+Cette onde n'est pas une OPPH. Elle est de la forme \(s(x,t)=f(t)g(x)\).
+\subsubsection{Définition}\label{s:osdef}
+\cad{Une \textbf{onde plane stationnaire} s'écrit \(s(x,t)=f(t)g(x)\), où \(f\) et \(g\) sont deux fonctions réelles.}
+Reportons cette forme dans l'équation de d'Alembert, \(\pdd s x=(1/c^2)\pdd s t\)~:
+\[
+ f(t)\,g''(x)=\frac{1}{c^2}f''(t)\,g(x).
+\]
+\bmath{\frac{g''(x)}{g(x)}=\frac1{c^2}\frac{f''(t)}{f(t)}\qquad\forall x,\ \forall t.}
+Le membre de gauche ne dépend que de \(x\), celui de droite ne dépend que de \(t\). Ils sont donc égaux à une même constante \(K\in\mathbb R\). On a~:
+\[
+ \frac{f''(t)}{f(t)}=Kc^2,\qquad f''(t)-Kc^2 f(t)=0.
+\]
+\begin{itemize}
+\item Si \(K>0\), \(f(t)=A\expt{\sqrt{Kc^2}\,t}+B\expt{-\sqrt{Kc^2}\,t}\). Ce cas est inacceptable~: en l'absence de frottements, \(s\) ne tend pas vers zéro~; \(s\) ne peut pas non plus tendre vers l'infini, car cela impliquerait une création d'énergie.
+\item Si \(K<0\), \(f(t)=C\cos(\sqrt{-Kc^2}\,t)+D\sin(\sqrt{-Kc^2}\,t)\).
+\end{itemize}
+Posons \(K=-k^2\). On a \(\displaystyle \frac{g''(x)}{g(x)}=K\), soit \(g''(x)-Kg(x)=0\). D'où~:
+\[
+ \formulecourte{\(g''(x)+k^2g(x)=0\)}
+ \qquad
+ \formulecourte{\(f''(t)+k^2c^2f(t)=0\)}.
+\]
+Les solutions s'écrivent \(g(x)=A\cos(kx+\varphi)\) et \(f(t)=B\cos(kct+\psi)\).
+\textbf{Onde stationnaire vérifiant l'équation de d'Alembert~:}
+\imp{4}{s(x,t)=s_0\cos(kx+\varphi)\cos(\omega t+\psi),
+ \qquad k=\frac{\omega}{c}.}
+\subsubsection{Propriétés}\label{s:osprop}
+\figs{\begin{scope}[x=1.1cm,y=.85cm]
+ \draw[->] (-.36,0)--(7.5,0)node[right]{$x$};\draw[->] (0,-1.3)--(0,1.58)node[left]{$s$};
+ \foreach \A/\cou in {1/violetel,.40/rougechamp,-.78/vertcour}{\draw[\cou,thick,domain=0:7.02,samples=105] plot(\x,{\A*sin(90*\x)});}
+ \foreach \xx in {1,2,4,6}{\draw[densely dotted,gray] (\xx,-1.28)--(\xx,1.3);}
+ \draw[cote] (1,1.25)--(2,1.25)node[midway,above]{$\lambda/4$};
+ \draw[cote] (2,-1.16)--(4,-1.16)node[midway,below]{$\lambda/2$};
+ \draw[cote] (2,-1.83)--(6,-1.83)node[midway,below]{$\lambda=2\pi/k$};
+ \foreach \yy/\cc/\tt in {.85/violetel/1,.15/rougechamp/2,-.55/vertcour/3}{\draw[\cc,thick] (7.5,\yy)--(7.93,\yy)node[right,text=black]{$t_\tt$};}
+ \end{scope}}
+À \(t\) fixé, \(s\) est une fonction sinusoïdale de \(x\), de période \(2\pi/k\) et d'amplitude \(s_0\cos(\omega t+\psi)\).
+\begin{cadre}
+Les \textbf{nœuds} sont les positions où \(s=0\) à tout instant. Les \textbf{ventres} sont les positions où \(s\) est maximal ou minimal à tout instant.
+\end{cadre}
+\begin{result}[3]Deux nœuds consécutifs sont distants de \(\lambda/2\). Un nœud et un ventre consécutifs sont distants de \(\lambda/4\).\end{result}
+\subsubsection{Utilisation des ondes stationnaires}\label{s:osutil}
+Une OPPH peut s'écrire~:
+\[
+ s(x,t)=s_0\cos(\omega t-kx)
+       =s_0\bigl[\cos(\omega t)\cos(kx)+\sin(\omega t)\sin(kx)\bigr].
+\]
+C'est la somme de deux ondes stationnaires. Comme toute solution de l'équation de d'Alembert peut s'exprimer à l'aide d'OPPH, les ondes stationnaires engendrent également l'ensemble des solutions. Le choix dépend des conditions aux limites~: on utilise les OPPH pour une corde infinie et les ondes stationnaires pour une corde de longueur finie.
+\section{Oscillations libres d'une corde fixée à ses extrémités}\label{s:libres}
+\figs{\draw[->] (-.45,0)--(6.6,0)node[right]{$x$};
+ \foreach \X/\leg in {0/0,6/L}{\draw[thick] (\X,-.22)--(\X,.22);\node[below] at (\X,-.12){$\leg$};}
+ \draw[violetel,thick] (0,0) .. controls (1,.82) and (1.7,-.48) .. (2.5,-.35) .. controls (3.4,-.23) and (4.1,.64) .. (4.8,.42) .. controls (5.45,.3) and (5.8,.07) .. (6,0);}
+On impose des conditions initiales~: \(y(x,0)=a(x)\) et \(\displaystyle\pd y t(x,0)=b(x)\). \par\Needspace{5\baselineskip}On cherche la fonction \(y(x,t)\) qui vérifie~:\nopagebreak[4]
+\begin{enumerate}[label=\protect\zone{\arabic*}]
+\item l'équation de d'Alembert~;
+\item les conditions aux limites~: \(y(0,t)=y(L,t)=0\), pour tout \(t\)~;
+\item les conditions initiales~: \(\displaystyle y(x,0)=a(x)\) et \(\displaystyle\pd y t(x,0)=b(x)\).
+\end{enumerate}
+\remaq Il faut distinguer les conditions aux limites des conditions initiales.
+\begin{exemple}\examtitle{Exemples de conditions initiales}
+\begin{minipage}[t]{.475\linewidth}\centering
+
+ \textbf{Guitare}\par\smallskip
+ \begin{tikzpicture}[x=.72cm,y=.69cm]
+
+ \foreach \h/\lab in {0/{y(x,0)},-1.6/{\partial y/\partial t\,(x,0)}}{\begin{scope}[yshift=\h cm]\draw[->](-.15,0)--(5.65,0)node[right]{$x$};\draw[->](0,-.18)--(0,1.18)node[above right,font=\scriptsize]{$\lab$};\draw (5,.09)--(5,-.09)node[below]{$L$};\end{scope}}
+ \draw[violetel,thick] (0,0)--(4.05,.82)--(5,0);
+ \draw[bleurep,fleche] (4.56,1.42)--(4.1,.89);
+ \draw[rougechamp,thick] (0,-1.6)--(5,-1.6);
+ \end{tikzpicture}
+\par\smallskip\raggedright La corde de la guitare est pincée sans vitesse initiale.
+\end{minipage}\hfill
+\begin{minipage}[t]{.475\linewidth}\centering
+\textbf{Piano}\par\smallskip
+ \begin{tikzpicture}[x=.72cm,y=.69cm]
+
+ \foreach \h/\lab in {0/{y(x,0)},-1.6/{\partial y/\partial t\,(x,0)}}{\begin{scope}[yshift=\h cm]\draw[->](-.15,0)--(5.65,0)node[right]{$x$};\draw[->](0,-.18)--(0,1.18)node[above right,font=\scriptsize]{$\lab$};\draw (5,.09)--(5,-.09)node[below]{$L$};\end{scope}}
+ \draw[violetel,thick] (0,0)--(5,0);
+ \draw[thick] (3.7,1.1) rectangle (4.3,1.4);\draw[thick] (4.28,1.42)--(4.8,1.74);
+ \draw[bleurep,fleche] (4,.96)--(4,.15);
+ \draw[rougechamp,thick] (0,-1.6)--(3.75,-1.6)--(3.75,-.87)--(4.22,-.87)--(4.22,-1.6)--(5,-1.6);
+ \end{tikzpicture}
+\par\smallskip\raggedright Le marteau du piano crée une vitesse initiale sans déformation instantanée.
+\end{minipage}\par
+\end{exemple}
+\subsection{Modes propres}\label{s:modes}
+Les conditions \zone{1} et \zone{2} déterminent les modes propres. Avec \zone{1}, on utilise les ondes stationnaires de la partie II~:
+\[
+ y(x,t)=s_0\cos(kx-\psi)\cos(\omega t-\varphi),\qquad k=\frac{\omega}{c}.
+\]
+Avec \zone{2}, \(y(0,t)=y(L,t)=0\) à tout instant. En \(x=0\),
+\[
+ y(0,t)=s_0\cos(-\psi)\cos(\omega t-\varphi)=0,\quad\forall t
+ \quad\Longrightarrow\quad\psi=\pm\frac{\pi}{2}.
+\]
+Donc \(y(x,t)=s_0\sin(kx)\cos(\omega t-\varphi)\). En \(x=L\),
+\[
+ y(L,t)=s_0\sin(kL)\cos(\omega t-\varphi)=0,\quad\forall t
+ \quad\Longrightarrow\quad\sin(kL)=0.
+\]
+Ainsi, \(kL=n\pi\), avec \(n\in\mathbb N\).
+\imp{3}{k_n=\frac{n\pi}{L},\qquad \omega_n=\frac{n\pi c}{L}.}
+\begin{result}[3]\[\displaystyle k_n=\frac{2\pi}{\lambda_n}\quad\Longleftrightarrow\quad n\,\frac{\lambda_n}{2}=L.\]\end{result}
+\begin{cadre}\textbf{Mode propre}\[
+ s(x,t)=C_n\cos\!\left(\frac{n\pi c}{L}\,t-\varphi_n\right)
+               \sin\!\left(\frac{n\pi x}{L}\right),\qquad n\in\mathbb N.
+\]\end{cadre}
+Ces solutions de l'équation de d'Alembert vérifient les conditions aux limites.
+\figs{\begin{scope}[x=.77cm,y=.78cm]
+ \foreach \num/\h/\txt in {3/3.5/{L=3\lambda/2},2/1.75/{L=\lambda},1/0/{L=\lambda/2}}{\begin{scope}[shift={(0,\h)}]
+ \draw[->](-.45,0)--(7.7,0)node[right]{$x$};\draw[->](0,-.68)--(0,.84)node[left]{$y(x,t)$};
+ \foreach \sg in {-1,1}{\draw[violetel,thick,domain=0:7,samples=90] plot(\x,{\sg*.48*sin(\num*180*\x/7)});}
+ \node[below left] at (0,0){$0$};\draw (7,.1)--(7,-.1)node[below]{$L$};
+ \node[anchor=west] at (8.35,.2){$n=\num,\quad \txt$};
+ \end{scope}}\end{scope}}
+\subsection{Solution générale}\label{s:libresgen}
+Pour vérifier les conditions initiales \zone{3}, on superpose les modes propres~:
+\bmath{y(x,t)=\sum_{n=1}^{+\infty} C_n\cos(\omega_n t-\varphi_n)\sin(k_n x).}
+Les coefficients \(\{C_n,\varphi_n\}\) sont choisis pour vérifier ces conditions~:
+\[
+\begin{aligned}
+ y(x,0)=a(x)&=\sum_{n=1}^{+\infty}C_n\cos\varphi_n\sin\!\left(\frac{n\pi x}{L}\right),\\
+ \pd y t(x,0)=b(x)&=\sum_{n=1}^{+\infty}C_n\omega_n\sin\varphi_n\sin\!\left(\frac{n\pi x}{L}\right).
+\end{aligned}
+\]
+On reconnaît le développement en série de Fourier d'une fonction impaire et \(2L\)-périodique~: c'est une somme de sinus sans déphasage. On définit les fonctions \(A(x)\) et \(B(x)\), impaires et \(2L\)-périodiques, telles que \(A(x)=a(x)\) et \(B(x)=b(x)\) sur \([0,L]\).
+\begin{exemple}\examtitle{Cas de la guitare}
+\figs{\begin{scope}[x=.68cm,y=.70cm]
+ \foreach \niveau/\ordonnee in {0/{y(x,0)},-3.65/{\partial y/\partial t\,(x,0)}}{
+   \begin{scope}[shift={(0,\niveau)}]
+   \draw[->](-4.65,0)--(4.78,0)node[right]{$x$};
+   \draw[->](0,-.92)--(0,1.15)node[above right]{$\ordonnee$};
+   \foreach \xx/\ll in {-4/{-L},4/L}{\draw (\xx,.08)--(\xx,-.08)node[below]{$\ll$};}
+   \ifdim\niveau pt=0pt
+     \draw[violetel,thick,dashed] (-4,0)--(-3.3,-.74)--(0,0);
+     \draw[violetel,thick] (0,0)--(3.3,.74)--(4,0);
+     \draw[fleche,bleurep] (3.78,1.28)--(3.36,.82);
+     \draw[cote] (-4,-1.17)--(4,-1.17)node[midway,fill=white]{$2L$};
+   \else
+     \draw[rougechamp,thick,dashed] (-4,0)--(0,0);
+     \draw[rougechamp,thick] (0,0)--(4,0);
+   \fi
+   \end{scope}}
+ \end{scope}}
+\end{exemple}
+On utilise l'imparité pour définir \(A(x)\) et \(B(x)\) sur \([-L,0]\), puis la \(2L\)-périodicité pour les définir sur \(\mathbb R\). Leurs développements en série de Fourier s'écrivent~:
+\[
+ A(x)=\sum_{n=1}^{+\infty}A_n\sin\!\left(\frac{n\pi x}{L}\right),\qquad
+ B(x)=\sum_{n=1}^{+\infty}B_n\sin\!\left(\frac{n\pi x}{L}\right).
+\]
+On peut calculer \(A_n\) et \(B_n\). Pour tout \(n\),
+\[
+ \begin{cases} C_n\cos\varphi_n=A_n,\\ C_n\omega_n\sin\varphi_n=B_n,\end{cases}
+ \quad\Longleftrightarrow\quad
+ \formulecourte{\(\displaystyle
+ \begin{cases}
+ \tan\varphi_n=\dfrac{B_n}{A_n\omega_n},\\[4pt]
+ C_n^2=A_n^2+\dfrac{B_n^2}{\omega_n^2}.
+ \end{cases}\)}
+\]
+\begin{result}[5]\textbf{Conclusion}\[
+ y(x,t)=\sum_{n=1}^{+\infty} C_n\cos\!\left(\frac{n\pi c}{L}\,t-\varphi_n\right)
+                      \sin\!\left(\frac{n\pi}{L}\,x\right).
+\]
+Les coefficients \(\{C_n,\varphi_n\}\) dépendent des conditions initiales.
+\end{result}
+Pour une corde fixée à ses deux extrémités, on peut construire la solution générale en régime libre de l'équation de d'Alembert par superposition des modes propres, à partir du développement en série de Fourier des conditions initiales.
+\figs{\draw[->](-.3,0)--(6.9,0);\draw[violetel,thick] (0,0) .. controls (1.9,1.25) and (4.1,1.25) .. (6,0);
+ \foreach \xx/\leg in {0/0,6/L}{\draw (\xx,.09)--(\xx,-.09)node[below]{$\leg$};}
+ \draw[densely dashed] (4.68,0)node[below]{$x_0$}--(4.68,.64);
+ \draw (4.68,.99)circle(.09);\draw[->](4.9,.99)--(5.4,1.11);
+ \node[anchor=west] at (5.42,1.12){micro~: analyse spectrale};}
+En \(x_0\), on obtient~:
+\[
+ y(x_0,t)=\sum_{n=1}^{+\infty} C_n\cos(\omega_n t-\varphi_n)\sin\!\left(\frac{n\pi x_0}{L}\right).
+\]
+C'est le développement en série de Fourier d'une fonction périodique en \(t\)~:
+\[
+ T=\frac{2\pi}{\omega_1}=\frac{2\pi L}{\pi c},\qquad f=\frac{1}{T}=\frac{c}{2L}.
+\]
+\sstit{Spectre du signal}
+\figs{\draw[->](0,-.12)--(0,1.95);\draw[->](-.15,0)--(6.65,0)node[right]{$f$};
+ \foreach \xx/\hh/\ll in {1.1/1.48/{c},2.2/1.21/{2c},3.3/.94/{3c},4.4/.67/{4c},5.5/.40/{5c}}{
+ \draw[rougechamp,thick] (\xx,0)--(\xx,\hh);\node[below] at (\xx,0){$\frac{\ll}{2L}$};}
+ \draw[rougechamp,dashed](0,1.75)--(5.85,.315);}
+Un son est défini par~:
+\begin{itemize}
+\item sa \textbf{hauteur}, fixée par la fréquence \(f_1=c/(2L)\)~;
+\item son \textbf{timbre}, lié aux coefficients \(\{C_n\}\). Changer leur répartition en modifiant les conditions initiales change le timbre sans changer la hauteur du son~;
+\item son \textbf{intensité}, liée à \(\sum C_n^2\).
+\end{itemize}
+La fréquence d'une note est \(\displaystyle f=\frac{c}{2L}=\frac{1}{2L}\sqrt{\frac{T_0}{\mu_L}}\).
+Pour accorder une note, on peut agir sur~:
+\begin{itemize}
+\item \(L\), la longueur des cordes, comme dans une harpe~;
+\item \(T_0\), en ajustant la tension avec les chevilles~;
+\item \(\mu_L\), en changeant la nature des cordes (métal, nylon, etc.).
+\end{itemize}
+\remaq Plus \(L\) est grand, plus la note est basse. Typiquement, les petits instruments produisent des sons plus aigus et les grands, des sons plus graves, comme le violon et le violoncelle.
+\section{Oscillations forcées d'une corde fixée à ses extrémités}\label{s:forcees}
+\sstit{Dispositif}
+\figs{\draw[->](-.4,0)--(7.05,0);
+ \draw[fill=violetel!18] (5.9,-.15) circle (.21);
+ \draw[rougechamp,thick,domain=0:5.9,samples=90] plot(\x,{.22*cos(120*\x+20)});
+ \draw[rougechamp,thick] (5.9,.05).. controls (6.14,.02) and (6.14,-.13)..(6.14,-.34)--(6.14,-.86);
+ \draw[rougechamp,fill=rougechamp!12] (5.98,-1.13) rectangle (6.3,-.86);
+ \draw[thick] (0,-.12)--(0,.27);\draw[dashed] (0,-.12)--(-.15,-.72);
+ \draw[thick] (-.36,-1.03) rectangle (.07,-.73);\node[below] at (-.15,-1.03){vibreur};
+ \draw[cote](-.72,-.20)--(-.72,.24);\node[left] at (-.78,.07){$a\cos(\omega t)$};}
+On cherche \(y(x,t)\) vérifiant les deux conditions suivantes~:
+\begin{enumerate}[label=\protect\zone{\arabic*}]
+\item l'équation de d'Alembert~;
+\item les conditions aux limites~: \(y(L,t)=0\) et \(y(0,t)=a\cos(\omega t)\).
+\end{enumerate}
+Avec \zone{1}, on cherche une onde stationnaire~:
+\[
+ y(x,t)=y_0\cos(\omega t-\varphi)\cos(kx-\psi),\qquad k=\frac{\omega}{c}.
+\]
+Avec \zone{2}, \(y(L,t)=y_0\cos(\omega t-\varphi)\cos(kL-\psi)=0\) à tout instant. Ainsi \(kL-\psi=\pm\pi/2\), d'où
+\bmath{y(x,t)=y_0\cos(\omega t-\varphi)\sin\bigl(k(L-x)\bigr).}
+Au niveau du vibreur, \(y(0,t)=a\cos(\omega t)=y_0\cos(\omega t-\varphi)\sin(kL)\) à tout instant. Donc \(\varphi=0\) et \(a=y_0\sin(kL)\), soit \(\displaystyle y_0=\frac{a}{\sin(kL)}\).
+\begin{result}[3]\textbf{Bilan}\[
+ y(x,t)=\frac{a}{\sin(kL)}\cos(\omega t)\sin\bigl(k(L-x)\bigr).
+\]\end{result}
+Il y a \textbf{résonance} si \(\sin(kL)=0\), soit \(\displaystyle k_n=\frac{n\pi}{L}\), ou encore
+\bmath{\omega_n=\frac{n\pi c}{L}.}
+\cad{Quand on impose des oscillations forcées à une corde fixée à ses extrémités, on observe la résonance pour des pulsations égales à ses pulsations propres.}
+Il y a une infinité d'oscillateurs, donc une infinité de modes propres.
+
+\textbf{Remarques~:}
+\begin{enumerate}
+\item On prévoit théoriquement des divergences aux pulsations de résonance. En réalité, les maxima sont finis à cause des frottements.
+\item On a toujours une onde stationnaire pour une pulsation autre qu'une pulsation propre.
+\end{enumerate}
+\figs{\begin{scope}[x=.79cm,y=.75cm]
+ \draw[->] (-.65,0)--(7.32,0)node[right]{$x$};\draw[->] (0,-.85)--(0,1.03)node[left]{$y(x,t)$};
+ \foreach \sg/\cc in {1/violetel,-1/bleurep}{
+ \draw[\cc,dashed,domain=-.62:0,samples=15] plot(\x,{\sg*.50*sin(100*(6.65-\x))});
+ \draw[\cc,thick,domain=0:6.65,samples=100] plot(\x,{\sg*.50*sin(100*(6.65-\x))});}
+ \draw[cote,rougechamp](-.23,0)--(-.23,{.5*abs(sin(665))});\node[left,rougechamp] at (-.25,.25){$a$};
+ \draw (6.65,.10)--(6.65,-.10)node[below]{$L$};
+ \node[violetel] at (6,.72){$t_1$};\node[bleurep] at (6,-.72){$t_2$};
+ \begin{scope}[shift={(0,-2.62)}]\draw[->](-.53,0)--(7.32,0)node[right]{$x$};
+ \draw[->](0,-1.05)--(0,1.28)node[left]{$y(x,t)$};
+ \foreach \sg/\cc in {-1/violetel,1/bleurep}{\draw[\cc,thick,domain=0:6.65,samples=85] plot(\x,{\sg*.99*sin(360*\x/6.65)});}
+ \draw (6.65,.1)--(6.65,-.1)node[below]{$L$};\node[below] at (3.3,-1.12){Résonance~: \(n=2\).};
+ \end{scope}\end{scope}}
+\section{Réflexion et transmission entre deux cordes}\label{s:jonction}
+\sstit{Problématique}
+% Les deux tracés de la jonction sont distincts~: l'interprétation de la rupture de pente est discutée dans le texte.
+\newcommand{\jonction}[1]{%
+\begin{tikzpicture}[x=1.05cm,y=.9cm]
+ \draw[->](-4.65,0)--(4.83,0)node[right]{$Ox$};
+ \draw[dashed](0,-.17)--(0,2.55);\node[below] at (0,-.03){$0$};
+ \begin{scope}[yshift=4mm]
+ \draw[vertcour,thick](-4.45,1.02) .. controls (-3.05,2.0) and (-1.35,1.9)..(0,.94);
+ \ifnum#1=0
+ \draw[violetel,thick](0,.94) .. controls (1.45,1.8) and (2.9,1.82)..(4.4,1.42);
+ \else
+ \draw[violetel,thick](0,.94) .. controls (1.35,-.02) and (2.88,.45)..(4.4,1.11);
+ \draw[champ] (0,.94)--(-.6,1.365);\draw[champ] (0,.94)--(.6,.515);
+ \fi
+ \node[vertcour] at (-2.45,1.97){$\mu_{L1},\,T_1$};\node[vertcour] at (-2.50,.97){$c_1$};
+ \node[violetel] at (2.65,1.98){$\mu_{L2},\,T_2$};\node[violetel] at (2.60,.91){$c_2$};
+ \end{scope}
+ \foreach \x/\sens/\texte in {-3.35/1/{onde incidente},-1.10/-1/{onde réfléchie},1.6/1/{onde transmise}}{
+ \draw[fleche,bleurep] (\x-.32*\sens,.47)--(\x+.32*\sens,.47);\node[font=\scriptsize,fill=white,inner sep=.5pt] at (\x,.21){\texte};}
+ \node[below] at (-2.65,-.04){\zone{1}\ \(x<0\)};\node[below] at (2.55,-.04){\zone{2}\ \(x>0\)};
+\end{tikzpicture}}
+\fig{\jonction{0}}
+On reprend les mêmes hypothèses pour les cordes~:
+\begin{itemize}
+\item l'onde incidente est \(\displaystyle y_i(x,t)=f\!\left(t-\frac{x}{c_1}\right)\), où \(f\) est connue~;
+\item l'onde réfléchie est \(\displaystyle y_r(x,t)=g\!\left(t+\frac{x}{c_1}\right)\)~;
+\item l'onde transmise est \(\displaystyle y_t(x,t)=h\!\left(t-\frac{x}{c_2}\right)\).
+\end{itemize}
+\subsection{Notion d'impédance (HP)}\label{s:impedance}
+Considérons une corde de masse linéique \(\mu_L\), de tension \(T\).
+\figs{\draw[->](-.4,0)--(5.5,0)node[right]{$x$};
+ \draw[violetel,thick](0,1.05)..controls (.72,1.69) and (1.18,.54)..(1.86,.85)..controls (2.64,1.22) and (3.3,1.55)..(4,1.13)..controls (4.42,.85) and (4.73,1.08)..(5.05,1.14);
+ \draw[violetel,fleche](2.37,0)--(2.37,1.05)node[midway,right]{$y(x,t)$};\node[violetel,above] at (4.1,1.31){$T,\ \mu_L$};}
+Pour une OPP dans le sens des \(x\) croissants, \(y(x,t)=f(t-x/c)\).
+\begin{cadre}
+L'\textbf{impédance} \(Z\) relie la projection de la tension sur \(\uy\) à la vitesse \(v(x,t)=\partial y/\partial t\)~:
+\[
+ -T_y(x,t)=Z\,v(x,t),\qquad
+ \begin{cases}
+  v(x,t)=\dfrac{\partial y}{\partial t},\\
+  T_y(x,t)=T(x,t)\sin\bigl(\alpha(x,t)\bigr).
+ \end{cases}
+\]
+\end{cadre}
+Posons \(u=t-x/c\). Alors \(y(x,t)=f(t-x/c)=f(u)\) et
+\[
+ v(x,t)=f'(u)\pd u t=f'\!\left(t-\frac xc\right).
+\]
+La projection de la tension s'écrit~:
+\[
+ T_y(x,t)=T(x,t)\sin\bigl(\alpha(x,t)\bigr)\simeq T_0\alpha(x,t)
+ =T_0\pd y x(x,t).
+\]
+Donc \(\displaystyle T_y(x,t)=T_0 f'(u)\pd u x=-\frac{T_0}{c}f'\!\left(t-\frac xc\right)\).
+
+\textbf{Conclusion~:}
+\[
+ \begin{cases}
+ v(x,t)=f'(t-x/c),\\
+ T_y(x,t)=-\dfrac{T_0}{c}f'(t-x/c),
+ \end{cases}
+ \quad\text{donc}\quad -T_y(x,t)=\frac{T_0}{c}\,v(x,t).
+\]
+\begin{cadre}Pour une OPP dans le sens des \(x\) croissants~: \(\displaystyle Z=\frac{T_0}{c}\).\end{cadre}
+\remaq Pour une OPP dans le sens des \(x\) décroissants, \(\displaystyle Z=-\frac{T_0}{c}\).
+\subsection{Calcul des coefficients de réflexion et de transmission}\label{s:coeff}
+On utilise deux équations.
+
+\textbf{Équation cinématique.} Les deux cordes sont accrochées~:
+\[
+ \formulecourte{\(y(0^-,t)=y(0^+,t)\)}\qquad \text{\zone{1}}
+\]
+\textbf{Équation dynamique.}\par
+\textbf{Système~:} l'élément de corde à cheval sur la jonction.
+\figs{\draw[->](-2.0,0)--(2.2,0)node[right]{$x$};
+ \draw[vertcour,thick](-.85,.94)..controls (-.55,.93) and (-.21,.66)..(0,.52);
+ \draw[violetel,thick](0,.52)..controls (.23,.69) and (.65,1.0)..(.85,1.09);
+ \foreach \x/\y/\tt in {-.85/.94/{-\varepsilon},0/.52/0,.85/1.09/{\varepsilon}}{\draw[dashed] (\x,0)--(\x,\y);\node[below] at (\x,0){$\tt$};}
+ \draw[cote](-.85,1.35)--(.85,1.35)node[midway,above]{$2\varepsilon$};}
+Le théorème de la quantité de mouvement donne~:
+\[
+ (\mu_{L1}\varepsilon+\mu_{L2}\varepsilon)
+     \left.\pdd y t\right|_0\uy=\vec T_2(\varepsilon,t)-\vec T_1(-\varepsilon,t).
+\]
+\Needspace{4\baselineskip}Quand \(\varepsilon\) tend vers zéro, \(\vec 0=\vec T_2(0^+,t)-\vec T_1(0^-,t)\), donc
+\bmath{\vec T_1(0^-,t)=\vec T_2(0^+,t).}
+La projection sur \((Ox)\) donne \(T_1\cos(\alpha(0^-,t))=T_2\cos(\alpha(0^+,t))\), d'où
+\bmath{T_1\simeq T_2=T_0.}
+La projection sur \((Oy)\) donne \(T_0\sin(\alpha(0^+,t))=T_0\sin(\alpha(0^-,t))\), puis \(\alpha(0^+,t)=\alpha(0^-,t)\). Ainsi,
+\[
+ \formulecourte{\(\displaystyle\pd y x(0^-,t)=\pd y x(0^+,t)\)}\qquad\text{\zone{2}}
+\]
+\textbf{Conséquence~:} la représentation précédente est fausse. Il ne devrait pas y avoir de discontinuité de tension.
+\fig{\jonction{1}}
+L'équation \zone{1} s'écrit \(y(0^-,t)=y(0^+,t)\), soit \(y_i(0^-,t)+y_r(0^-,t)=y_t(0^+,t)\). Donc
+\bmath{f(t)+g(t)=h(t).}
+D'après l'équation \zone{2},
+\[
+ \left.\pd y x\right|_{0^-}=\left.\pd y x\right|_{0^+},
+ \qquad
+ \left.\pd{y_i}{x}\right|_{0^-}+\left.\pd{y_r}{x}\right|_{0^-}
+       =\left.\pd{y_t}{x}\right|_{0^+}.
+\]
+\bmath{-\frac{1}{c_1}f'(t)+\frac{1}{c_1}g'(t)=-\frac{1}{c_2}h'(t).}
+En intégrant par rapport à \(t\), on obtient
+\[
+ -\frac{f(t)}{c_1}+\frac{g(t)}{c_1}=-\frac{h(t)}{c_2}+\cste.
+\]
+\deuxcol{.32}{\begin{tikzpicture}[x=.8cm,y=.65cm]\draw[->](-.2,0)--(4.4,0)node[right]{$x$};\draw[violetel,thick](0,.74)--(4,.74);\draw[fleche,violetel](1.65,.03)--(1.65,.71)node[midway,right]{cste};\end{tikzpicture}}{La constante correspond à un décalage spatial de la corde. Comme ce décalage ne constitue pas une onde, on enlève la constante.}
+\bmath{\begin{cases}
+ f(t)+g(t)=h(t),\\[2pt]
+ -\dfrac{f(t)}{c_1}+\dfrac{g(t)}{c_1}=-\dfrac{h(t)}{c_2}.
+ \end{cases}}
+On a deux équations à deux inconnues~:
+\[
+ \begin{aligned}
+ f(t)-g(t)&=\frac{c_1}{c_2}\,h(t), & (*)&\\
+ f(t)+g(t)&=h(t). & (**)&
+ \end{aligned}
+\]
+En additionnant \((*)\) et \((**)\), on trouve
+\[
+ 2f(t)=\left(1+\frac{c_1}{c_2}\right)h(t),\qquad
+ h(t)=\frac{2c_2}{c_2+c_1}\,f(t).
+\]
+En reportant cette expression de \(h(t)\) dans \((**)\), on obtient
+\[
+ g(t)=h(t)-f(t)=f(t)\left[\frac{2c_2}{c_2+c_1}-1\right]=f(t)\left(\frac{c_2-c_1}{c_2+c_1}\right).
+\]
+\begin{cadre}On définit les coefficients de \textbf{réflexion} et de \textbf{transmission} en \(y\)~:
+\[
+ r_y=\frac{y_r(0^-,t)}{y_i(0^-,t)},\qquad t_y=\frac{y_t(0^+,t)}{y_i(0^-,t)}.
+\]\end{cadre}
+Ici, \(\displaystyle r_y=\frac{g(t)}{f(t)}\) et \(\displaystyle t_y=\frac{h(t)}{f(t)}\). On trouve~:
+\[
+ r_y=\frac{c_2-c_1}{c_2+c_1}
+     =\frac{\frac1{c_1}-\frac1{c_2}}{\frac1{c_1}+\frac1{c_2}},\qquad
+ t_y=\frac{2c_2}{c_2+c_1}
+     =\frac{\frac2{c_1}}{\frac1{c_1}+\frac1{c_2}}.
+\]
+Avec les impédances,
+\bmath{r_y=\frac{Z_1-Z_2}{Z_1+Z_2},\qquad t_y=\frac{2Z_1}{Z_1+Z_2},}
+avec \(\displaystyle Z=\frac{T}{c}=\sqrt{T\mu_L}\).
+
+\textbf{Remarques~:}
+\begin{enumerate}
+\item Ces formules sont valables pour tout type d'onde transmise et réfléchie. Elles ne sont pas au programme, mais il est utile d'en connaître la forme.
+\item Si l'on a la même corde, \(Z_1=Z_2\) et il n'y a pas de réflexion. On dit qu'il y a \textbf{adaptation d'impédance}.
+\item On peut aussi raisonner sur la vitesse au lieu de l'amplitude~:
+\[
+ r_v=\frac{v_r(0^-,t)}{v_i(0^-,t)},\qquad
+ t_v=\frac{v_t(0^+,t)}{v_i(0^-,t)}.
+\]
+\item La condition cinématique est presque toujours vraie (continuité de la déformation), mais la condition dynamique ne l'est pas toujours.
+\item On distingue deux cas limites.
+\par\smallskip
+\noindent\begin{minipage}[t]{.475\linewidth}\raggedright
+Si \(Z_2\gg Z_1\), \(r_y=-1\) et \(t_y=0\). La réflexion s'accompagne d'un changement de signe, comme pour une corde fixée au mur.
+\figs{\draw[thick](3.4,-.40)--(3.4,.43);
+ \draw[violetel,thick](0,.04)..controls (.55,-.26) and (1.15,-.16)..(1.7,-.02)..controls (2.38,.22) and (2.82,.18)..(3.4,0);\fill(3.4,0)circle(1pt);}
+\end{minipage}\hfill
+\begin{minipage}[t]{.475\linewidth}\raggedright
+Si \(Z_2\ll Z_1\), \(r_y=1\) et \(t_y=2\). La réflexion se fait sans changement de signe, comme pour une corde d'extrémité libre.
+\figs{\draw[dashed,thick](3.4,-.40)--(3.4,.43);
+ \draw[violetel,thick](0,.10)..controls (.54,-.27) and (1.1,-.28)..(1.7,-.04)..controls (2.32,.22) and (2.84,.12)..(3.4,.12);}
+\end{minipage}\par
+Dans les deux cas, la \textbf{réflexion est totale}.
+\end{enumerate}
+\section*{Compléments -- Ondes sonores sur une tige solide}\label{s:complement}
+\addcontentsline{toc}{section}{Compléments -- Ondes sonores sur une tige solide}
+\deuxcol{.38}{\begin{tikzpicture}[scale=.84]\draw[thick] (0,-.17)--(4.35,-.17) (0,.25)--(4.35,.25);
+ \draw[thick] (0,.04) ellipse (.09 and .21) (4.35,.04) ellipse (.12 and .21);
+ \draw[->] (5.18,.75)node[right]{section \(S\)}--(4.40,.08);
+ \foreach \h in {-.02,.21}{\draw[violetel,fleche](-.92,\h)..controls (-.69,\h+.26) and (-.45,\h-.16)..(-.20,\h+.12);}
+ \draw[cote](0,-.52)--(4.35,-.52)node[midway,below]{$L$};\end{tikzpicture}}{L'onde sonore est longitudinale. On étudie le régime libre, avec des conditions initiales imposées à \(t=0\). Pour un même matériau, doubler \(L\) divise la fréquence fondamentale \(f_1\) par deux.\par\textbf{Remarque~:} En musique, la note descend alors d'une octave.}
+
+Ce problème est analogue à celui de la corde de guitare en régime libre. On cherche la fonction \(\xi(x,t)\) qui vérifie~:
+\begin{itemize}
+\item l'équation de d'Alembert~;
+\item les conditions aux limites~;
+\item les conditions initiales.
+\end{itemize}
+\Needspace{6\baselineskip}\textbf{Conditions aux limites pour la tige solide.} La force vérifie \(F(0,t)=F(L,t)=0\) à tout instant~: aucune portion de tige n'exerce de force aux extrémités. Donc
+\bmath{\left.\pd{\xi}{x}\right|_0=\left.\pd{\xi}{x}\right|_L=0.}
+\sstit{Modes propres}
+\(\xi(x,t)\) vérifie l'équation de d'Alembert. On cherche une onde stationnaire avec \(\displaystyle c=\sqrt{\frac{E}{\mu}}\)~:
+\[
+ \xi(x,t)=\xi_0\cos(\omega t-\varphi)\cos(kx-\psi),\qquad k=\frac{\omega}{c}.
+\]
+Avec les conditions aux limites, on utilise
+\[
+ \pd{\xi}{x}=\xi_0\cos(\omega t-\varphi)\,(-k)\sin(kx-\psi).
+\]
+En \(x=0\), on a \(\sin\psi=0\), donc \(\psi=0\). En \(x=L\), on a \(\sin(kL)=0\). D'où~:
+\bmath{k_n=\frac{n\pi}{L},\qquad \omega_n=\frac{n\pi c}{L},\qquad L=\frac{n\lambda_n}{2}.}
+\bmath{\xi(x,t)=\xi_n\cos\!\left(\frac{n\pi c}{L}\,t-\varphi_n\right)
+                    \cos\!\left(\frac{n\pi}{L}\,x\right).}
+\figs{\begin{scope}[x=.87cm,y=.73cm]
+ \foreach \n/\h/\txt in {3/4.15/{L=3\lambda/2},2/2.1/{L=\lambda},1/0/{L=\lambda/2}}{
+ \begin{scope}[shift={(0,\h)}]\draw[->](-.32,0)--(7.46,0)node[right]{$x$};\draw[->](0,-.83)--(0,1.00)node[left]{$\xi$};
+ \draw[violetel,thick,domain=0:6.9,samples=95] plot(\x,{.72*cos(\n*180*\x/6.9)});
+ \draw (6.9,.08)--(6.9,-.08);\node[below right,inner sep=.8pt] at (6.9,-.13){$L$};\node[below left] at (0,0){$0$};
+ \ifnum\n=3 \draw[violetel,dashed] (2.3,-.08)--(2.3,-.72) (4.6,.08)--(4.6,.72) (6.9,-.08)--(6.9,-.72);
+ \node[below right,font=\scriptsize] at (2.3,-.04){$L/3$};\node[below,font=\scriptsize] at (4.6,-.04){$2L/3$};\fi
+ \ifnum\n=2 \draw[violetel,dashed] (3.45,-.08)--(3.45,-.72);\node[below right,font=\scriptsize] at (3.45,-.04){$L/2$};\fi
+ \ifnum\n=1 \draw[violetel,dashed] (6.9,-.08)--(6.9,-.72);\fi
+ \node[anchor=west] at (8.15,.22){$n=\n,\quad\txt$};\end{scope}}
+ \end{scope}}
+Avec les conditions initiales, on obtient~:
+\bmath{\xi(x,t)=\sum_{n=1}^{+\infty}\xi_n\cos\!\left(\frac{n\pi c}{L}\,t-\varphi_n\right)
+                 \cos\!\left(\frac{n\pi}{L}\,x\right).}
+\deuxcol{.52}{
+ \begin{tikzpicture}[x=.75cm,y=.74cm]
+ \draw[thick] (0,2.25)--(2.35,2.25) (0,2.59)--(2.35,2.59);
+ \draw (0,2.42) ellipse (.07 and .17) (2.35,2.42) ellipse (.09 and .17);
+ \fill (2.77,2.46)circle(1.7pt);\draw (2.77,2.46)--(3.09,2.77)node[right]{micro};
+ \begin{scope}[shift={(.05,-.03)}]\draw[->](-.15,0)--(6.05,0)node[right]{$f$};\draw[->](0,-.12)--(0,2.02)node[left]{$\xi_n$};
+ \foreach \xx/\hh/\nn in {1.15/1.76/{c},2.45/1.33/{2c},3.75/.97/{3c},5.05/.65/{4c}}{\draw[rougechamp,thick] (\xx,0)--(\xx,\hh);\node[below] at (\xx,0){$\frac{\nn}{2L}$};}\end{scope}\end{tikzpicture}
+}{\textbf{Pour une tige en aluminium~:}
+\[
+ \begin{aligned}
+ L=2\unit{m}&:\quad f_1=1{,}25\unit{kHz},\\
+ L=1\unit{m}&:\quad f_1=2{,}5\unit{kHz},\\
+ L=50\unit{cm}&:\quad f_1=5{,}0\unit{kHz}.
+ \end{aligned}
+\]
+On en déduit \(c=5\times10^3\unit{m\,s^{-1}}\).}
+\Needspace{5\baselineskip}\textbf{Remarques~:}\nopagebreak[4]
+\begin{enumerate}
+\item En réalité, il y a aussi des ondes transversales, ce qui explique le « bruit » dans le spectre réel.
+\item Si on impose d'autres conditions aux limites, on modifie les harmoniques. Par exemple, en pinçant le milieu de la tige, on y impose un nœud, ce qui supprime les harmoniques paires. Si on pince la tige près d'une extrémité, on supprime presque toutes les harmoniques, y compris le fondamental.
+\end{enumerate}
+\end{document}

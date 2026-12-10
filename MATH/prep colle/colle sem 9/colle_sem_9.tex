@@ -1,0 +1,186 @@
+\documentclass[]{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{stmaryrd}
+\usepackage{titlesec}
+\usepackage[margin=1in]{geometry}
+
+\input{../../../headers.tex}
+
+\setlength{\emergencystretch}{3em}
+\hbadness=10000
+
+\title{Demonstrations de cours semaine 9}
+\author{Huang Ziwen}
+\date{2026-2027 PC*}
+
+\begin{document}
+
+\section{Théorème des séries alternées}
+
+Soit $(a_n)_{n\in\mathbb{N}}$ un suite réelle. Supposons que:
+\begin{itemize}
+    \item $((-1)^na_n)_{n\in \mathbb{N}}$ est de signe fixe
+    \item $(|a_n|)_{n\in\mathbb{N}}$ est décroissante
+    \item $a_n \longrightarrow 0$
+\end{itemize}
+Alors \underline{$\sum a_n$ converge, la somme $S$ est du signe de $a_0$, $|S| < a_0$} \\
+
+Quitte à considérer $(-a_n)_{n \in \mathbb{N}}$, supposons que $a_0 \geq 0$. Notons $S_n = \sum_{k=0}^{n} a_k$.
+
+\begin{itemize}
+    \item $\forall n \in \mathbb{N}, S_{2n+2} - S_{2n} = a_{2n+2} + a_{2n} = |a_{2n+2}| - |a_{2n}| \leq 0$ donc $(S_{2n})$ est décroissante
+    \item $\forall n \in \mathbb{N}^*, S_{2n+1} - S_{2n-1} = a_{2n+1} + a_{2n} = -|a_{2n+2}| + |a_{2n}| \geq 0$ donc $(S_{2n+1})$ est croissante
+    \item $S_{2n+1} - S_{2n} = a_{2n+1} \longrightarrow 0$
+\end{itemize}
+
+Alors $(S_{2n}) \et S_{2n+1}$ sont adjacentes, donc converge vers la même limite. \\
+
+Donc $S_n$ converge, $S_n \longrightarrow S$. \\
+
+En particulier, $S_{2n} \longrightarrow S \et S_{2n+1} \longrightarrow S$. \\
+
+Par décroissance de $S_{2n}$, $S \leq S_0$ \\
+Par croissance de $S_{2n+1}$, $S \geq S_{1}$ \\
+
+Alors $a_0 + a_1 \leq S \leq a_0$, d'où $0 \leq |a_0| - |a_1| \leq S \leq |a_0|$.
+
+\section{Critère de d'Alembert}
+
+Soit $(u_n)_{n\in\mathbb{N}} \in \mathbb{R_+^*}^{\mathbb{N}}$ tel que $\frac{u_{n+1}}{u_n} \longrightarrow l$.
+
+\begin{itemize}
+    \item \underline{Si $l < 1$, alors $\sum u_n$ converge}\\
+    
+    Posons $\lambda = \frac{1+l}{2} \in ] l, 1 [$. Comme $\frac{u_{n+1}}{u_n} \longrightarrow l$, $\exists n_0 \in \mathbb{N}$ tel que $\forall n \geq n_0, \frac{u_{n+1}}{u_n} \leq \lambda$. \\
+
+    Par récurrence immédiate, $\forall n \geq n_0, u_n \leq \lambda^{n-n_0} u_{n_0}$. \\
+
+    Or, $|\lambda| < 1$ donc $\sum \lambda^n$ converge. $\lambda^{n-n_0} u_{n_0}$ converge. \\
+    Par théorème de comparaison pour des suites positives, $\sum u_n$ converge. 
+
+    \item \underline{Si $l > 1$, alors $\sum u_n$ diverge}\\
+    
+    Posons $\lambda = \frac{1+l}{2} \in ] 1, l [$. Comme $\frac{u_{n+1}}{u_n} \longrightarrow l$, $\exists n_0 \in \mathbb{N}$ tel que $\forall n \geq n_0, \lambda \leq \frac{u_{n+1}}{u_n}$. \\
+
+    Par récurrence immédiate, $\forall n \geq n_0, \lambda^{n-n_0} u_{n_0} \leq u_n$. \\
+
+    Or, $|\lambda| > 1$ donc $\sum \lambda^n$ diverge. $\lambda^{n-n_0} u_{n_0}$ diverge. \\
+    Par contraposée du théorème de comparaison pour des suites positives, $\sum u_n$ diverge. 
+\end{itemize}
+
+\section{Convergence du produit de Cauchy}
+
+Soit $(a_n)_{n\in\mathbb{N}} \et (b_n)_{n\in\mathbb{N}}$ sommables. \underline{Le produit de Cauchy des séries est sommable}.
+
+\[ \sum_{n=0}^{+\infty} \left( \sum_{i+j = n} a_ib_j\right) = \left(\sum_{i=0}^{+\infty} a_i \right) \left(\sum_{j=0}^{+\infty} b_j \right) \]
+
+Dans le cas où les suites sont positives: \\
+
+$\forall n \in \mathbb{N}$, notons
+\begin{align*}
+    S_n &= \sum_{k=0}^{n} a_k \\
+    S_n' &= \sum_{k=0}^{n} b_k \\
+    S_n'' &= \sum_{k=0}^{n} \sum_{i+j = n} a_ib_j
+\end{align*}
+
+On a 
+\[ S_{\lfloor \frac{n}{2} \rfloor} \times S_{\lfloor \frac{n}{2} \rfloor}' = \sum_{0 \leq i, j \leq \lfloor \frac{n}{2} \rfloor} a_ib_j \]
+\[ S_{n} \times S_n' = \sum_{0 \leq i, j \leq n} a_ib_j \]
+
+Or, $\forall n \in \mathbb{N}, \nint{0}{\lfloor \frac{n}{2}\rfloor}^2 \subset \bigcup_{k \in \nint{1}{n}} \{ (i, j) \in \mathbb{N}^2 \ligneh i+j = k \} \subset \nint{0}{n}^2$ \\
+
+Donc $S_{\lfloor \frac{n}{2} \rfloor} \times S_{\lfloor \frac{n}{2} \rfloor}' \leq S_n'' \leq S_{n} \times S_n'$ \\
+
+Par encadrement, 
+\[ S_n \longrightarrow S_{+\infty} S_{+\infty}'= \left(\sum_{i=0}^{+\infty} a_i \right) \left(\sum_{j=0}^{+\infty} b_j \right) \]
+
+\section{Équivalent de Stirling}
+
+\underline{$n! \sim \sqrt{2\pi} n^{n+\frac{1}{2}}e^{-n}$} \\
+
+Notons $u_n = \ln\left(\frac{n!}{n^{n+\frac{1}{2}}e^{-n}}\right)$. Pour $n \geq 2$,
+
+\begin{align*}
+    u_n - u_{n-1} &= \ln\left(\frac{n!}{n^{n+\frac{1}{2}}e^{-n}}\right) - \ln\left(\frac{(n-1)!}{(n-1)^{n-\frac{1}{2}}e^{-(n-1)}}\right) \\
+    &= \ln(n) - (n+\frac{1}{2})\ln(n) + n + (n-\frac{1}{2})\ln(n-1) - (n-1) \\
+    &= (n - \frac{1}{2})( - \ln(n) + \ln(n-1) ) +1 \\
+    &= 1 + (n - \frac{1}{2})\ln(1 - \frac{1}{n})                 \\
+    &= 1 + (n - \frac{1}{2})(-\frac{1}{n} - \frac{1}{2n^2} + \mathcal{O}(\frac{1}{n^3})) \\
+    &= \mathcal{O}\left(\frac{1}{n^2}\right)
+\end{align*}
+
+Par théorème de comparaison, $\sum u_n - u_{n-1}$ est sommable, donc $u_n$ admet une limite finie $l \in \mathbb{R}$. Par continuité de l'exponentielle, 
+\[ \frac{n!}{n^{n+\frac{1}{2}}e^{-n}} \longrightarrow e^l \in \mathbb{R} \]
+
+D'où 
+\[ n! \sim K n^{n+\frac{1}{2}}e^{-n} \]
+
+\section{Continuité sous le signe $\Sigma$}
+
+Soit $(u_n)$ une suite de fonctions $\mathcal{C}(I, \mathbb{K})$ tel que $\sum u_n$ converge uniformément sur tout segment. \\
+
+Alors \underline{$\sum_{k=0}^{+\infty} u_n$ est continue}. \\
+
+Notons pour tout $n$, 
+
+\[ S_n(x) = \sum_{k=0}^{n} u_k(x) \]
+\[ S(x) = \sum_{k=0}^{+\infty} u_k(x) \]
+
+Soit $a \in I$. Soit $\epsilon > 0$. \\
+
+Soit $J$ un segment tel que $a \in J \subset I$. $\sum u_n$ converge uniformément sur $J$. \\
+
+Il existe alors $n_0 \in \mathbb{N}$ tel que $\forall n > n_0, \forall x \in J, |S(x) - S_n(x)| \leq \frac{\epsilon}{3}$. \\
+
+Comme les $u_n$ sont continues, en particulier, $S_{n_0}$ est continue. Alors $\exists \eta > 0$ tel que $|x-a| \leq \eta \implies |S_{n_0}(x) - S_{n_0}(a)| \leq \frac{\epsilon}{3}$.
+
+D'où $\forall x \in I$ tel que $|x-a|\leq \eta$
+
+\begin{align*}
+    S(x) - S(a) &= |S(x) - S_{n_0}(x) + S_{n_0}(x) - S_{n_0}(a) + S_{n_0}(a) - S(a)| \\
+    &\leq |S(x) - S_{n_0}(x)| + |S_{n_0}(x) - S_{n_0}(a)| + |S_{n_0}(a) - S(a)| \\
+    &\leq \frac{\epsilon}{3} + \frac{\epsilon}{3} + \frac{\epsilon}{3} \\
+    &= \epsilon
+\end{align*}
+
+Donc $S = \sum_{k=0}^{+\infty} u_n$ est continue en $a$, ceci $\forall a \in I$. 
+
+\section{Théorème de la double limite}
+
+Soit $(u_n)$ une suite de fonctions de $I \rightarrow \mathbb{K}$ tel que $\sum u_k$ converge uniformément sur $I$. \\
+
+Pour $c \in \overline{I}$, si $\forall n \in \mathbb{N}, u_n(x) \underset{x \rightarrow c}{\longrightarrow} l_n$, alors \underline{$\sum l_n$ converge,} 
+
+\[ \sum_{n=0}^{+\infty} u_n(x) \underset{x \rightarrow c}{\longrightarrow} \sum_{n=0}^{+\infty} l_n \]
+
+Dans le cas d'une convergence normale:
+
+Soit $n \in \mathbb{N}$. $\forall x \in I, |u_n(x)| \leq \|u_n\|_{\infty}$. \\
+
+Par passage à la limite pour $x \longrightarrow c$, $|l_n| \leq \|u_n\|_{\infty}$. \\
+
+Or, $\|u_n\|_{\infty}$ est sommable car $\sum u_n$ converge normalement. Par théorème de comparaison, \underline{$l_n$ est sommable}. \\
+
+De plus, $\forall x \in I, \sum u_n(x)$ est sommable (car CVN), donc $\sum |u_n(x) - l_n|$ est sommable. \\
+
+Soit $\epsilon > 0$. \\
+
+$\exists p_0 \in \mathbb{N}$ tel que $\forall p \geq p_0, \sum_{n=p+1}^{+\infty} \|u_n\|_{\infty} \leq \frac{\epsilon}{4}$. \\
+
+Pour $p \geq p_0$ fixé, $\sum_{n=0}^{p} |u_n(x) - l_n| \underset{x \rightarrow c}{\longrightarrow} 0$. \\
+Donc il existe un voisinage de $c$ ($V_c$) tel que $\forall x \in V_c, \sum_{n=0}^{p} |u_n(x) - l_n| \leq \frac{\epsilon}{2}$. \\
+
+Alors $\forall x \in V_c$,
+
+\begin{align*}
+    \left|\sum_{n=0}^{+\infty} (u_n(x) - l_n)\right| &\leq \sum_{n=0}^{+\infty} |u_n(x) - l_n| \\
+    &= \sum_{n=0}^{p} |u_n(x) - l_n| + \sum_{n=p+1}^{+\infty} \underbrace{|u_n(x) - l_n|}_{\leq 2 \|u_n\|_{\infty}} \\
+    &\leq \frac{\epsilon}{2} + \frac{\epsilon}{2} = \epsilon
+\end{align*} 
+
+D'où $\sum_{n=0}^{+\infty} u_n(x) \underset{x \rightarrow c}{\longrightarrow} \sum_{n=0}^{+\infty} l_n$
+
+\end{document}

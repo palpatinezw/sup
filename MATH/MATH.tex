@@ -910,6 +910,10 @@ Pour $f$ continue sur un intervalle non-trivial et à valeurs réelles
     \item La courbe représentative de $f$ au point d'abscisse $a$ - $y = f(a) + f'(a)(x-a)$
     \item Pour $a \in \mathring{I}$, $f$ admet un extremum local et $f$ dérivable en $a \implies f'(a) = 0$ 
     \item $f$ est dérivable $\iff$ $f$ est dérivable à gauche et à droite 
+    \item Théorème de la limite de la dérivée - si $f'$ admet une limite finie en $a$, $f$ est dérivable en $a$
+    \begin{itemize}
+        \item Si $f' \longrightarrow \pm \infty$ en a, $f$ n'est pas dérivable en $a$
+    \end{itemize}
 \end{itemize}
 
 \subsubsection{Opérations}
@@ -1059,6 +1063,7 @@ Pour $f \in \mathcal{C}^{n}$
     \item $\sh (x) = x + \frac{x^3}{6} + \dots = \sum_{k=0}^{n}\frac{x^{2k+1}}{(2k+1)!} + o(x^{2n+1})$
     \item $\cos (x) = 1 - \frac{x^2}{2} + \dots = \sum_{k=0}^{n} (-1)^k \frac{x^{2k}}{(2k)!} + o(x^{2n})$
     \item $\sin (x) = x - \frac{x^3}{6} + \dots = \sum_{k=0}^{n} (-1)^k \frac{x^{2k+1}}{(2k+1)!} + o(x^{2n+1})$
+    \item $\arctan(x) = x - \frac{x^3}{3} + \frac{x^5}{5} + \dots = \sum_{k=0}^{n} (-1)^k \frac{x^{2k+1}}{2k+1} + o(x^{2n+1})$
     \item $\ln (1 - x) = - x - \frac{x^2}{2} - \frac{x^3}{3} + \dots = \sum_{k=0}^{n} (-\frac{x^k}{k}) + o(x^n)$
     \item $(1+x)^\alpha = 1 + \alpha x + \frac{(\alpha)(\alpha - 1)}{2}x^2 + \dots = \sum_{k=0}^{n}\binom{\alpha}{k} x^k + o(x^n)$
     \item $\frac{1}{1-x} = 1 + x + x^2 + \dots = \sum_{k=0}^{n} x^k + o(x^n)$
@@ -1608,7 +1613,7 @@ $\alpha \in \mathbb{R}$
 
 \subsubsection{Série harmonique}
 
-\[ \sum_{1}^n = \ln n + \gamma +o(1) \]
+\[ \sum_{k=1}^n \frac{1}{n} = \ln n + \gamma +o(1) \]
 
 \subsection{Équivalent de Stirling}
 
@@ -1670,13 +1675,21 @@ Pour $\sum u_n$ CVN,
     \item Continuité sous le signe $\sum$ - si $\sum u_n$ CVU (localement) et les $u_n$ sont continues, $\sum_{n=0}^{+\infty} u_k$ est continue
     \item Théorème de la double limite - si $\sum u_n$ CVU et $u_n(x) \longrightarrow l_n$, alors $\sum_{n=0}^{+\infty} u_n \longrightarrow \sum_{n=0}^{+\infty} l_n$ (PAS CVU localement)
     \item Dérivation terme à terme - si $\sum u_n$ CVS, les $u_n$ sont $\mathcal{C}^1$,  $\sum u_n'$ CVU (localement), $\left(\sum_{n=0}^{+\infty} u_n\right)' = \sum_{n=0}^{+\infty} u_n'$
+    \begin{itemize}
+        \item Pour montrer $\mathcal{C}^p$, il faut CVS des $u_n^{(k)}$ pour $k \in \nint{0}{p-1}$ et CVU pour $u_n^{(p)}$
+    \end{itemize}
 \end{itemize}
 
 \subsubsection{Théorèmes d'interversion somme / intégrale}
 
 \begin{itemize}
     \item Intégration terme à terme sur un segment - si $\sum u_n$ CVU et les $u_n$ sont continues, $\int_{a}^{b} \sum_{k=0}^{+\infty} u_k = \sum_{k=0}^{+\infty} \int_{a}^{b}u_k$
-    \item Intégration terme à terme pour des fonctions intégrables - si $\sum u_n$ CVS et la limite CPM, les $u_n$ intégrables, et $\sum \int |u_n|$ CV, $\int \left( \sum_{k=0}^{+\infty} u_k \right) = \sum_{k=0}^{+\infty} \left( \int u_k\right)$
+    \item Intégration terme à terme pour des fonctions intégrables 
+    \begin{itemize}
+        \item $\sum u_n$ CVS et la limite CPM
+        \item Les $u_n$ intégrables et $\sum \int |u_n|$ CV
+    \end{itemize} 
+    Alors $\int \left( \sum_{k=0}^{+\infty} u_k \right) = \sum_{k=0}^{+\infty} \left( \int u_k\right)$
     \item Théorème de convergence dominée appliqué à la suite des sommes partielles - $\sum_{k=0}^n \int u_k = \int \sum_{k=0}^{n} u_k \underset{\text{TCD}}{\longrightarrow} \int \sum_{k=0}^{+\infty} u_k$
 \end{itemize}
 
@@ -1693,14 +1706,14 @@ Pour $\sum u_n$ CVN,
 
 \clearpage
 
-\section{Séries entières}
+\section{Séries entières [spé XIV]}
 
 \[ \sum a_nz^n \]
 
-\subsection{Lemme d'Abel}
+\subsection{Rayon de convergence}
 
 \begin{itemize}
-    \item Si $(a_nz_0^n)$ est bornée, $\forall z$ tel que $|z| < |z_0|, \sum a_n z^n$ ACV
+    \item Lemme d'Abel - si $(a_nz_0^n)$ est bornée, $\forall z$ tel que $|z| < |z_0|, \sum a_n z^n$ ACV
     \item Si $|a_n|r^n$ est bornée, $|z| < r \implies a_nz^n =\mathcal{O}(|\frac{z}{r}|^n)$
     \item Rayon de convergence - $\rcv = \sup \{ r \in \mathbb{R}_+ \ligneh (a_nr^n) \text{ est bornée} \}$
     \begin{itemize}
@@ -1710,6 +1723,63 @@ Pour $\sum u_n$ CVN,
         \item Si $\rcv \in \mathbb{R}_+, D_O(0, \rcv) \subset \mathcal{D} \subset D_F(0, \rcv)$
         \item Si $\rcv = +\infty, \mathcal{D} = \mathbb{C}$
     \end{itemize}
+    \item Pour $\alpha \in \mathbb{R}$, $\rcv(\sum a_n z^n) = \rcv(\sum n^\alpha a_n z^n)$
+    \item On peut assimiler $\sum a_n z^{\alpha_n}$ (avec $\alpha_n$ une extraction) à une série entière (en considérant une suite dans laquelle on a ajouté des coefficients nulles)
+\end{itemize}
+
+\subsubsection{Théorèmes de comparaison}
+
+\begin{itemize}
+    \item Si $|a_n| \leq |b_n|$ (APCR), $\rcv(\sum a_n z^n) \geq \rcv(\sum b_n z^n)$
+    \item Si $a_n =\mathcal{O} (b_n)$, $\rcv(\sum a_n z^n) \geq \rcv(\sum b_n z^n)$
+    \item Si $|a_n| \sim |b_n|$, $\rcv(\sum a_n z^n) = \rcv(\sum b_n z^n)$
+\end{itemize}
+
+\subsubsection{Règle de d'Alembert}
+
+Si $a_n$ ne s'annule pas, pour $r>0$, si $\frac{|a_{n+1}|r^{n+1}}{|\alpha_n|r^n} \longrightarrow l(r)$
+\begin{itemize}
+    \item $l(r) < 1 \implies R \geq r$
+    \item $l(r) > 1 \implies R \leq r$
+    \item Si $\frac{|a_{n+1}|}{|a_n|} \longrightarrow L, R = \frac{1}{L}$ (resultat valable uniquement pour $r^n$ et non pour $r^{\alpha_n}$) [À redemontrer]
+\end{itemize}
+
+\subsubsection{Opérations}
+
+Pour $R_a = \rcv\left(\sum a_nz^n\right), R_b = \rcv\left(\sum b_nz^n\right)$
+
+\begin{itemize}
+    \item Somme - $\rcv\left(\sum (a_n+b_n)z^n\right) \geq \min\left(R_a, R_b\right)$ (Si $R_a \neq R_b$, on a égalité)
+    \item Produit de Cauchy - $\rcv\left(\sum \left( \sum_{k=0}^{n} a_kb_{n-k} \right)z^n\right) \geq \min\left(R_a, R_b\right)$ (Pas de cas d'égalité)
+\end{itemize}
+
+\subsection{Propriétés}
+
+\begin{itemize}
+    \item $\forall \rho < R, \sum a_nz_n$ CVN sur $D_F(0,\rho)$
+    \item $\sum a_nz^n$ est continue sur $D_O(0, R)$
+    \item Si $R>0$, $\sum a_nz_n$ admet un DL en 0 $\forall p \in \mathbb{N}$ - $\sum_{n=0}^{+\infty} a_nz^n = \sum_{n=0}^{p} a_nz^n + o(z^p)$
+\end{itemize}
+
+\subsection{Développement en série entière}
+
+\begin{itemize}
+    \item $f$ est développable en série entière - $\exists r > 0 \ligneh \forall z \in D_O(0,r), f(z) = \sum_{n=0}^{+\infty} a_nz^n$
+    \item Si $\exists r > 0 \ligneh \forall z \in D_O(0,r), \sum_{n=0}^{+\infty} a_nz^n = 0$, alors la suite $a_n = 0$
+    \item Le développement en série entière est unique
+    \item Le développement en série entière d'une fonction paire (resp. impaire) a tous ses coefficients impaires (resp. paires) nuls 
+    \item Intégrité des séries entières - si $fg = 0$ au voisinage de $0$ avec $f \et g$ les sommes des séries entières, $f=0 \ou g=0$
+\end{itemize}
+
+\subsection{Régularité}
+
+Pour $f(t) = \sum_{n=0}^{+\infty} a_nz^n$ de $\rcv = R$
+
+\begin{itemize}
+    \item Série dérivée - $\sum (n+1)a_{n+1}z^n$ ($\rcv$ de la série dérivée $= R$)
+    \item Intégration terme à terme sur $\mathopen{]}-R, R\mathclose{[}$ - $\int_{0}^{x} f(t) \dt = \sum_{n=0}^{+\infty} \frac{a_n}{n+1}t^{n+1}$
+    \item Dérivation terme à terme sur $\mathopen{]}-R, R\mathclose{[}$ - $f'(t) = \sum_{n=1}^{+\infty} ba_n t^{n+1}$
+    \item Série de Taylor - $\sum \frac{f^{n}(0)}{n!}x^n$
 \end{itemize}
 
 \clearpage
