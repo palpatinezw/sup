@@ -1,0 +1,1306 @@
+% Compilation~: pdflatex S2.tex (deux fois).
+% Document autonome~: texte, formules et figures TikZ modifiables.
+% Le corps du cours commence à la ligne contenant la commande de début du document.
+% Les figures TikZ se trouvent dans le corps du cours, à côté du texte correspondant.
+% Les graphiques sont tracés à partir des fonctions données dans le texte.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[provide=*,french]{babel}
+\usepackage[scaled=.95]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,esint,array,tabularx}
+\usepackage{geometry}
+\geometry{left=15mm,right=15mm,top=18mm,bottom=18mm,headheight=14pt,headsep=6mm}
+\usepackage{fancyhdr,lastpage,tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing,decorations.pathmorphing,decorations.markings,patterns,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem,titlesec,needspace,hyperref}
+\hypersetup{hidelinks,pdftitle={Ondes acoustiques dans les fluides},pdfsubject={Cours de physique}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize Physique S2 - Ondes acoustiques dans les fluides}
+\fancyhead[R]{\small\thepage/\pageref{LastPage}}
+\fancyfoot[R]{\small PC-PC*}
+\renewcommand{\headrulewidth}{0pt}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.25pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\AtBeginEnvironment{center}{\setlength{\topsep}{4pt}\setlength{\partopsep}{0pt}}
+\setlist[itemize]{leftmargin=5mm,itemsep=3pt,topsep=3pt,label=\(\rightarrow\)}
+\setlist[enumerate]{leftmargin=6mm,itemsep=3pt,topsep=3pt}
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\titleformat{\section}{\Large\bfseries}{\thesection.}{.4em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{.4em}{}[\titlerule]
+\titleformat{\subsubsection}{\normalsize\bfseries}{\alph{subsubsection})}{.5em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{9pt}{5pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+\newtcolorbox{cadre}[1][]{enhanced,sharp corners,colback=white,colframe=black,boxrule=1.1pt,left=7pt,right=7pt,top=4pt,bottom=4pt,before skip=6pt,after skip=6pt,#1}
+\newif\ifinexample
+\newtcolorbox{exemple}[1][]{enhanced,breakable,before upper={\inexampletrue},lines before break=3,sharp corners,colback=white,colframe=black,boxrule=.7pt,left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=7pt,after skip=7pt,#1}
+\tcbset{etoiles/.style={width=\dimexpr\linewidth-24mm\relax,overlay={\node[anchor=west,inner sep=0pt,font=\small] at ([xshift=2mm]frame.east) {\(#1\)};}}}
+\newcommand{\zone}[1]{\tikz[baseline=(z.base)]\node[draw,circle,inner sep=1pt,font=\scriptsize,minimum size=3.5mm](z){#1};}
+\newcommand{\ux}{\vec u_x}\newcommand{\uy}{\vec u_y}\newcommand{\uz}{\vec u_z}
+\newcommand{\titr}[1]{\par\ifinexample\else\Needspace{4\baselineskip}\fi\textbf{\underline{#1}}\par\nopagebreak[3]}
+\newcommand{\planpart}[2]{\par\vspace{5pt}{\bfseries #1. #2}\par}
+\newcommand{\plansub}[2]{\hspace*{7mm}{\itshape #1) #2}\par}
+\newcommand{\plansubsub}[1]{\hspace*{15mm}{\itshape #1}\par}
+\tikzset{>=Stealth,every node/.style={font=\small},flow/.style={thick,->},edge/.style={thick}}
+\newcommand{\stars}[1]{\mathord{\star}\ifnum#1>1\mkern5mu\mathord{\star}\fi\ifnum#1>2\mkern5mu\mathord{\star}\fi\ifnum#1>3\mkern5mu\mathord{\star}\fi\ifnum#1>4\mkern5mu\mathord{\star}\fi\ifnum#1>5\mkern5mu\mathord{\star}\fi\ifnum#1>6\mkern5mu\mathord{\star}\fi}
+\newenvironment{result}[1][4]{\begin{cadre}[etoiles={\stars{#1}}]}{\end{cadre}}
+\newcommand{\fig}[1]{\begin{center}#1\end{center}}
+\newcommand{\examtitle}[1]{\textbf{#1}\par\nobreak}
+
+\newcommand{\remaq}{\par\textbf{Remarque~:} }
+\newcommand{\bmath}[1]{\begin{cadre}\[#1\]\end{cadre}}
+\newcommand{\planP}[2]{\planpart{#1}{\nameref{#2}}}
+\newcommand{\planS}[2]{\plansub{#1}{\nameref{#2}}}
+\newcommand{\planSS}[2]{\plansubsub{#1) \nameref{#2}}}
+\newcommand{\deuxcol}[3]{\par\noindent
+  \begin{minipage}[c]{#1\linewidth}\centering #2\end{minipage}\hfill
+  \begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-6mm\relax}#3\end{minipage}\par}
+\newcommand{\unite}[1]{\,\mathrm{#1}}
+\definecolor{rougechamp}{RGB}{169,41,48}
+\definecolor{violetel}{RGB}{126,50,148}
+\definecolor{bleurep}{RGB}{42,76,144}
+\definecolor{vertcour}{RGB}{29,112,72}
+\tikzset{fleche/.style={semithick,-{Stealth[length=2.15mm,width=1.65mm]}},
+ courant/.style={fleche,vertcour}, champ/.style={fleche,rougechamp},
+ electron/.style={fleche,violetel},
+ cote/.style={thin,{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}},
+ pet/.style={font=\small,inner sep=1.6pt}}
+\newcommand{\phas}[1]{\underline{#1}}
+\newcommand{\jj}{\mathrm j}
+\newcommand{\sstit}[1]{\par\Needspace{3\baselineskip}\textbf{#1}\par\nopagebreak[3]}
+\newtcbox{\formulecourte}{on line,enhanced,sharp corners,colback=white,
+ colframe=black,boxrule=1.1pt,boxsep=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt}
+\raggedbottom
+
+\newcommand{\dd}{\mathrm d}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\pdd}[2]{\frac{\partial^2 #1}{\partial #2^2}}
+\newcommand{\expt}[1]{\mathrm e^{#1}}
+\newcommand{\imp}[2]{\begin{result}[#1]\[#2\]\end{result}}
+\newcommand{\cad}[1]{\begin{cadre}#1\end{cadre}}
+\newcommand{\analyse}{\par\textbf{Analyse dimensionnelle~:} }
+\newcommand{\appnum}{\par\textbf{Application numérique~:} }
+\newcommand{\figs}[1]{\begin{center}\begin{tikzpicture}[line cap=round,line join=round]#1\end{tikzpicture}\end{center}}
+\newcommand{\cste}{\mathrm{cste}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+\setcounter{tocdepth}{3}
+
+% Notations communes et styles propres à ce chapitre.
+\newcommand{\grad}{\overrightarrow{\mathrm{grad}}}
+\newcommand{\rot}{\overrightarrow{\mathrm{rot}}}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\vone}{\vec v_1}
+\newcommand{\OM}{\overrightarrow{OM}}
+\newcommand{\av}[1]{\left\langle #1\right\rangle}
+\newcommand{\ooo}[2]{\underbrace{#1}_{\text{ordre }#2}}
+\newcommand{\legende}[1]{\node[pet] #1;}
+\tikzset{axe/.style={fleche,black},son/.style={thick,bleurep},signal/.style={thick,violetel},
+ onde/.style={thick,bleurep},front/.style={thin,bleurep},matiere/.style={fill=black!13,draw=black},
+ point/.style={circle,fill,inner sep=1.1pt},trait/.style={semithick},labelson/.style={pet,fill=white,inner sep=1pt}}
+\newcommand{\cond}[1]{\textbf{#1}}
+
+
+% Figures réutilisées~: interfaces, tuyaux et modes.
+\newcommand{\acinterface}[2]{\begin{tikzpicture}[x=.84cm,y=.80cm]
+ \draw[axe] (-1.65,0)--(1.70,0) node[right,pet]{\(x\)};
+ \draw[bleurep,semithick] (0,-.52)--(0,.66);
+ \node[pet,below left] at (-.02,-.02){\(0\)};
+ \node[pet] at (-.56,.36){#1}; \node[pet] at (.67,.36){#2};
+ \draw[electron] (-1.81,.38) to[out=37,in=174] (-1.60,.47) to[out=0,in=180] (-1.40,.33) to[out=0,in=216] (-1.13,.45);
+ \end{tikzpicture}}
+\newcommand{\acbout}[2]{\begin{tikzpicture}[x=.80cm,y=.78cm]
+ \draw[trait] (-1.3,-.33)--(.58,-.33) (-1.3,.33)--(.58,.33);
+ \ifnum#1=1 \draw[trait] (.58,-.33)--(.58,.33);\else \draw[densely dashed,black!55] (.58,-.33)--(.58,.33);\fi
+ \draw[axe] (-1.55,0)--(1.43,0) node[right,pet]{\(x\)};
+ \node[pet,below right] at (.62,-.03){\(0\)};
+ \node[pet,below] at (-.08,-.42){#2};
+ \end{tikzpicture}}
+\tikzset{vitesse/.style={rougechamp,thick,dash pattern=on 3pt off 2pt}}
+\newcommand{\aclegh}{\tikz[baseline=-.5ex]\draw[vertcour,thick] (0,0)--(.72,0);\ \textcolor{vertcour}{\(P_1(x,t)\)}\qquad\tikz[baseline=-.5ex]\draw[vitesse] (0,0)--(.72,0);\ \textcolor{rougechamp}{\(v_1(x,t)\)}}
+\newcommand{\actube}[2]{\begin{tikzpicture}[x=1.15cm,y=1.48cm]
+ \draw[trait] (0,-.34)--(2.82,-.34) (0,.34)--(2.82,.34);
+ \ifnum#1=1 \draw[trait] (0,-.34)--(0,.34);\fi
+ \ifnum#2=1 \draw[trait] (2.82,-.34)--(2.82,.34);\fi
+ \draw[axe] (-.52,0)--(3.35,0) node[right,pet]{\(x\)};
+ \draw (0,-.045)--(0,.045) (2.82,-.045)--(2.82,.045);
+ \node[pet,below right,inner sep=1.3pt] at (.06,-.035){\scriptsize \(0\)};
+ \node[pet,below left,inner sep=1.3pt] at (2.76,-.035){\scriptsize \(L\)};
+ \end{tikzpicture}}
+% Deux enveloppes en quadrature, sur l’intervalle situé à gauche de l’interface.
+\newcommand{\acquadrature}[1]{\begin{tikzpicture}[x=1.20cm,y=.70cm]
+ \draw[axe] (-.28,0)--(4.62,0) node[right,pet]{\(x\)};
+ \foreach \s in {-1,1}{
+ \ifnum#1=1
+ \draw[vertcour,thick] plot[domain=0:3.85,samples=90] (\x,{\s*.54*sin(180*(\x-3.85))});
+ \draw[vitesse] plot[domain=0:3.85,samples=90] (\x,{\s*.54*cos(180*(\x-3.85))});
+ \else
+ \draw[vertcour,thick] plot[domain=0:3.85,samples=90] (\x,{\s*.54*cos(180*(\x-3.85))});
+ \draw[vitesse] plot[domain=0:3.85,samples=90] (\x,{\s*.54*sin(180*(\x-3.85))});
+ \fi}
+ \draw (3.85,-.055)--(3.85,.055);
+ \node[pet,below right] at (3.88,-.02){\(0\)};
+ \draw[vertcour,thick] (4,.62)--++(.58,0) node[pet,right=2pt]{\(P_1(x,t)\)};
+ \draw[vitesse] (4,-.64)--++(.58,0) node[pet,right=2pt]{\(v_1(x,t)\)};
+ \end{tikzpicture}}
+% Profils de pression et de vitesse, légendes séparées du tracé.
+\newcommand{\acmode}[4]{\begin{tikzpicture}[x=1cm,y=.64cm]
+ \draw[axe] (-.28,0)--(4.07,0) node[right,pet]{\(x\)};
+ \draw (0,-.065)--(0,.065) (3.60,-.065)--(3.60,.065);
+ \node[pet,below left] at (0,-.02){\(0\)};\node[pet,below right] at (3.60,-.04){\(L\)};
+ \ifnum#1=0
+ \draw[vertcour,thick] plot[domain=0:3.60,samples=80] (\x,{.67*sin(#2*180*\x/3.60)});
+ \draw[vitesse] plot[domain=0:3.60,samples=80] (\x,{-.67*cos(#2*180*\x/3.60)});
+ \else
+ \draw[vertcour,thick] plot[domain=0:3.60,samples=80] (\x,{.67*cos((2*#2-1)*90*\x/3.60)});
+ \draw[vitesse] plot[domain=0:3.60,samples=80] (\x,{.67*sin((2*#2-1)*90*\x/3.60)});
+ \fi
+ \node[pet,anchor=west] at (4.72,.35){\(n=#2\)\ #3};
+ \node[pet,anchor=west] at (4.72,-.34){\(L=#4\)};
+ \end{tikzpicture}}
+
+
+\renewcommand{\plansub}[2]{\par\begingroup\raggedright\leftskip=7mm\hangindent=4mm\itshape #1) #2\par\endgroup}
+\begin{document}
+{\raggedright\fontsize{27}{31}\selectfont\bfseries Ondes acoustiques dans les fluides\par}
+% Le plan reprend les intitulés du corps du chapitre.
+{\setlength{\parskip}{1.1pt}
+\par\vspace{4pt}\textbf{\hyperref[s:intro]{Introduction}}\par
+\noindent\begin{minipage}[t]{.484\linewidth}\small
+\planP{I}{s:mise}
+\planS{1}{s:modele}
+\planS{2}{s:linearisation}
+\planSS{a}{s:euler}\planSS{b}{s:masse}\planSS{c}{s:thermo}
+\planS{3}{s:prop}\planSS{a}{s:propP}\planSS{b}{s:propv}
+\planS{4}{s:celerite}
+\planP{II}{s:ondesplanes}
+\planS{1}{s:sol}\planSS{a}{s:plane}\planSS{b}{s:generale}
+\planS{2}{s:impedance}
+\planS{3}{s:opph}\planSS{a}{s:opphdef}\planSS{b}{s:complexe}\planSS{c}{s:interet}
+\end{minipage}\hfill
+\begin{minipage}[t]{.493\linewidth}\small
+\planP{III}{s:energie}
+\planS{1}{s:locale}\planS{2}{s:interp}\planS{3}{s:macro}\planS{4}{s:eopp}\planS{5}{s:db}\planS{6}{s:retour}
+\planP{IV}{s:sphere}\planS{1}{s:surpression}\planS{2}{s:vitesses}\planS{3}{s:intensite}
+\planP{V}{s:reflexion}\planS{1}{s:limites}\planS{2}{s:amplitudes}\planS{3}{s:coeffenergie}
+\planP{VI}{s:stationnaire}
+\planS{1}{s:defstat}\planS{2}{s:reftot}\planS{3}{s:cavites}\planS{4}{s:estat}
+\end{minipage}\par}
+\smallskip
+\phantomsection\label{s:intro}
+
+
+\titr{Introduction}
+\sstit{Deux manipulations expérimentales}
+\begin{enumerate}[label=\arabic*)]
+\item \deuxcol{.32}{\begin{tikzpicture}[scale=.80]
+\draw[trait] (-1.6,0)--(1.6,0); \draw[violetel,thick] (-1.5,.04) arc[start angle=180,end angle=0,x radius=1.5,y radius=1.95];
+\draw (0,0)--(0,.82) (-.21,.69) rectangle (.21,.98);
+\draw[electron] (1.8,1.98) node[right,pet]{vide} to[bend right] (.54,1.44);
+\end{tikzpicture}}{Lorsqu’on fait le vide autour d’un haut-parleur, on n’entend plus de son.}
+\item \deuxcol{.32}{\begin{tikzpicture}[scale=.83]
+\draw (-1.25,0)--(-1.25,1.05) (0.25,0)--(0.25,1.05) (-1.31,0)--(.31,0);
+\draw[son] (-1.43,.57)--(-1.30,1.04) .. controls (-.91,1.12) and (-.24,1.12) .. (.28,1.04)--(.47,.57);
+\foreach \x in {-.92,-.76,-.60,-.43} \fill[violetel] (\x,1.15) circle(.037);
+\draw[son] (.91,1.29)--(1.27,1.52)--(1.27,.97)--(.91,1.18)--cycle;
+\node[pet,align=center] at (1.1,.55){haut-\\parleur};
+\end{tikzpicture}}{De petits grains posés sur une feuille de cellophane « dansent » au son du haut-parleur.}
+\end{enumerate}
+\sstit{Quelques ordres de grandeur}
+La gamme audible s’étend de \(20\unit{Hz}\) à \(20\unit{kHz}\). Au-delà de \(20\unit{kHz}\), il s’agit d’ultrasons. Dans ce cours, on se place dans la gamme audible.
+
+Pour d’autres animaux, on relève les fréquences suivantes~:
+\begin{itemize}
+\item chat~: \(60\unit{kHz}\)~; chien~: \(45\unit{kHz}\)~;
+\item chauve-souris et dauphin~: \(500\unit{kHz}\)~;
+\item éléphants~: moins de \(20\unit{Hz}\) (infrasons).
+\end{itemize}
+Dans l’eau, la vitesse du son est de l’ordre de \(1\,400\unit{m\,s^{-1}}\).
+\section{Mise en équations}\label{s:mise}
+\subsection{Modèle et approximation acoustique}\label{s:modele}
+La mécanique des fluides permet de modéliser l’écoulement. \textbf{Pour étudier les ondes acoustiques, on ne peut jamais considérer le fluide comme incompressible.}
+\begin{enumerate}[label=\textbf{Hypothèse \arabic*.},leftmargin=26mm,align=left,labelwidth=24mm]
+\item On suppose que l’écoulement est \textbf{parfait}. Tout phénomène diffusif est négligé. En particulier, on néglige la viscosité (\(\eta=0\)) et les particules de fluide suivent une évolution \textbf{isentropique}.
+\item On néglige la \textbf{pesanteur}. Cette hypothèse est peu contraignante dans l’air. Dans les exercices, on pourra traiter le cas de liquides en présence de pesanteur.
+\end{enumerate}
+Pour le fluide au repos, en négligeant le poids, puis en présence d’une onde sonore, on écrit respectivement~:
+\[
+ \left\{\begin{aligned}
+ P(M,t)&=P_0,\\ \mu(M,t)&=\mu_0,\\ \vec v(M,t)&=\vec 0
+ \end{aligned}\right.
+ \qquad\qquad
+ \left\{\begin{aligned}P(M,t)&=P_0+P_1(M,t),\\
+ \mu(M,t)&=\mu_0+\mu_1(M,t),\\ \vec v(M,t)&=\vone(M,t).
+ \end{aligned}\right.
+\]
+Pour une onde, les moyennes temporelles sont nulles~:
+\[
+ \av{P_1(M,t)}_{\rm temps}=0,\qquad
+ \av{\mu_1(M,t)}_{\rm temps}=0,\qquad
+ \av{\vone(M,t)}_{\rm temps}=\vec 0 .
+\]
+\begin{enumerate}[start=3,label=\textbf{Hypothèse \arabic*.},leftmargin=26mm,align=left,labelwidth=24mm]
+\item La perturbation due aux ondes sonores est très petite~: \(P_1\ll P_0\) et \(\mu_1\ll\mu_0\).
+\end{enumerate}
+\cad{\textbf{Approximation acoustique.} Tous les calculs sont ramenés à l’ordre 1 en \(P_1/P_0\), \(\mu_1/\mu_0\) et \(v_1/c\) pour obtenir des équations linéaires.}
+On justifiera cette approximation \textit{a posteriori}.
+
+Les cinq inconnues sont \(\mu_1\), les trois composantes de \(\vone\) et \(P_1\). On dispose de cinq équations~: l’équation d’Euler (trois équations), la conservation de la masse et une équation thermodynamique faisant intervenir \(\chi_S\), car l’évolution est isentropique.
+
+
+\subsection{Linéarisation des équations}\label{s:linearisation}
+\subsubsection{Équation d’Euler}\label{s:euler}
+On part de l’équation \(\displaystyle \mu\,\frac{\mathrm D\vec v}{\mathrm Dt}=-\grad P\). Elle s’écrit
+\[
+ (\mu_0+\mu_1)\left[\pd{\vone}{t}+(\vone\cdot\grad)\vone\right]
+ =-\grad(P_0+P_1)=-\grad P_1,\qquad P_0=\cste.
+\]
+En distinguant les ordres dans le membre de gauche, on obtient
+\[
+ \ooo{\mu_0\pd{\vone}{t}}{1}+\ooo{\mu_1\pd{\vone}{t}}{2}
+ +(\ooo{\mu_0}{0}+\ooo{\mu_1}{1})\,\ooo{(\vone\cdot\grad)\vone}{2}=-\grad P_1.
+\]
+\bmath{\mu_0\pd{\vone}{t}=-\grad P_1. \qquad (1)}
+\subsubsection{Conservation de la masse}\label{s:masse}
+\[
+ \pd{\mu}{t}+\dv(\mu\vec v)=0,\qquad
+ \pd{(\mu_0+\mu_1)}{t}+\dv\big((\mu_0+\mu_1)\vone\big)=0.
+\]
+Il vient
+\[
+ \ooo{\pd{\mu_1}{t}}{1}
+ +\underbrace{\ooo{\mu_0}{0}\,\ooo{\dv(\vone)}{1}}_{\text{ordre }1}
+ +\ooo{\dv(\mu_1\vone)}{2}=0.
+\]
+\bmath{\pd{\mu_1}{t}+\mu_0\,\dv(\vone)=0. \qquad (2)}
+\subsubsection{Équation thermodynamique}\label{s:thermo}
+La compressibilité isentropique est \(\displaystyle\chi_S=\frac{1}{\mu}\left(\pd{\mu}{P}\right)_{S=\cste}\).
+Pour une particule fluide, on écrit
+\[
+ \chi_S=\frac{1}{\mu}\,\frac{\mathrm D\mu/\mathrm Dt}{\mathrm DP/\mathrm Dt},
+ \qquad \mu\chi_S\,\frac{\mathrm DP}{\mathrm Dt}=\frac{\mathrm D\mu}{\mathrm Dt}.
+\]
+En développant~:
+\[
+ (\ooo{\mu_0}{0}+\ooo{\mu_1}{1})\chi_S
+ \left[\ooo{\pd{P_1}{t}}{1}+\ooo{(\vone\cdot\grad)P_1}{2}\right]
+ =\ooo{\pd{\mu_1}{t}}{1}+\ooo{(\vone\cdot\grad)\mu_1}{2}.
+\]
+\bmath{\mu_0\chi_S\pd{P_1}{t}=\pd{\mu_1}{t}. \qquad (3)}
+À \(M\) fixé, l’intégration par rapport au temps donne \(\mu_0\chi_SP_1=\mu_1+f(M)\).
+Or \(\av{f(M)}_{\rm temps}=0\), donc \(f(M)=0\). D’où
+\bmath{\mu_0\chi_SP_1=\mu_1. \qquad (3')}
+\sstit{Bilan}
+\begin{result}[5]
+\[\begin{aligned}
+ \mu_0\pd{\vone}{t}&=-\grad P_1 &(1)\\
+ \pd{\mu_1}{t}+\mu_0\,\dv(\vone)&=0 &(2)\\
+ \mu_0\chi_S\pd{P_1}{t}&=\pd{\mu_1}{t} &(3)
+\end{aligned}\]
+\end{result}
+Les cinq équations sont \textbf{linéaires} et \textbf{couplées}.
+\subsection{Équations de propagation}\label{s:prop}
+On privilégie les équations de propagation de \(P_1\) et de \(\vone\) en raison des conditions limites cinématiques et dynamiques que l’on peut écrire pour un fluide. On reprend (1)~:
+\bmath{\mu_0\pd{\vone}{t}=-\grad P_1.}
+En injectant (3) dans (2), on trouve
+\[
+ \mu_0\chi_S\pd{P_1}{t}+\mu_0\,\dv(\vone)=0.
+\]
+\bmath{\dv(\vone)=-\chi_S\pd{P_1}{t}. \qquad (4)}
+\subsubsection{Équation de propagation sur la pression}\label{s:propP}
+La divergence de (1) donne \(\displaystyle\mu_0\pd{}{t}\dv(\vone)=-\dv(\grad P_1)\).
+Avec (4), \(\displaystyle-\mu_0\chi_S\pdd{P_1}{t}=-\Delta P_1\), d’où
+\imp{4}{\Delta P_1=\mu_0\chi_S\pdd{P_1}{t}.}
+\subsubsection{Équation de propagation sur la vitesse}\label{s:propv}
+En prenant le gradient de (4), puis en utilisant (1), on obtient
+\[
+ \grad\big(\dv(\vone)\big)=-\chi_S\pd{}{t}\grad P_1,\qquad
+ \rot(\rot\vone)+\Delta\vone=\mu_0\chi_S\pdd{\vone}{t}.
+\]
+Par ailleurs, le rotationnel de (1) donne
+\[
+ \mu_0\pd{}{t}\rot\vone=-\rot(\grad P_1)=\vec 0.
+\]
+On intègre par rapport au temps à \(M\) fixé~: \(\rot\vone=\vec a(M)\).
+Or \(\av{\rot\vone}_{\rm temps}=\vec 0\). Ainsi \(\av{\vec a(M)}_{\rm temps}=\vec 0\), et \(\vec a(M)=\vec 0\).
+\bmath{\rot(\vone)=\vec 0.}
+\begin{result}[5]La propagation des ondes sonores est associée à un \textbf{écoulement irrotationnel}.\end{result}
+\imp{4}{\Delta\vone=\mu_0\chi_S\pdd{\vone}{t}.}
+\subsection{Célérité du son}\label{s:celerite}
+\(\vone\) et \(P_1\) vérifient l’équation de d’Alembert à trois dimensions~:
+\bmath{\Delta P_1=\frac{1}{c^2}\pdd{P_1}{t},\qquad \Delta\vone=\frac{1}{c^2}\pdd{\vone}{t}.}
+En coordonnées cartésiennes,
+\[
+ \pdd{P_1}{x}+\pdd{P_1}{y}+\pdd{P_1}{z}=\frac{1}{c^2}\pdd{P_1}{t}.
+\]
+\begin{result}[3]La vitesse des ondes sonores est \(\displaystyle c=\frac1{\sqrt{\mu_0\chi_S}}\).\end{result}
+\remaq Si \(\mu_0\) ou \(\chi_S\) augmente, \(c\) diminue.
+\cad{La célérité des ondes sonores est d’autant plus grande que le milieu est moins dense et moins compressible.}
+La vitesse des ondes mécaniques est d’autant plus grande que le milieu est plus raide et moins inerte.
+\sstit{Comparaison entre l’eau et l’air}
+\(c_{\rm air}=340\unit{m\,s^{-1}}\) et \(c_{\rm eau}=1\,400\unit{m\,s^{-1}}\).
+La masse volumique de l’eau est de l’ordre de \(10^3\) fois celle de l’air, tandis que \(\chi_{\rm air}\gg\chi_{\rm eau}\)~: l’effet de la compressibilité l’emporte.
+\sstit{Cas des gaz parfaits}
+Pour un gaz parfait, \(PV=nRT\), soit \(P=\mu RT/M\).
+Pour une transformation réversible, \(PV^\gamma=\cste\), donc \(P\mu^{-\gamma}=\cste'\).
+Une différenciation logarithmique donne
+\[
+ \frac{\dd P}{P}-\gamma\frac{\dd\mu}{\mu}=0,\qquad
+ \chi_S=\frac1\mu\left(\frac{\dd\mu}{\dd P}\right)_{S=\cste}=\frac{1}{\gamma P}
+       =\frac{M}{\gamma\mu_0RT}.
+\]
+Puisque \(c=1/\sqrt{\mu_0\chi_S}\), on en déduit
+\bmath{c=\sqrt{\frac{\gamma RT}{M}}.}
+\appnum Pour l’air, dans les conditions usuelles, \(T=300\unit K\), \(M=29\unit{g\,mol^{-1}}\) et \(\gamma=7/5\). On obtient \(c=347\unit{m\,s^{-1}}\). Lorsque \(T\) augmente, \(c\) augmente.
+
+
+\section{Ondes sonores planes progressives}\label{s:ondesplanes}
+\subsection{Solutions générales des équations de propagation}\label{s:sol}
+En coordonnées cartésiennes, on a le système
+\[
+ \left\{\begin{aligned}
+ \Delta v_{1x}-\frac1{c^2}\pdd{v_{1x}}{t}&=0, &
+ \Delta v_{1y}-\frac1{c^2}\pdd{v_{1y}}{t}&=0,\\
+ \Delta v_{1z}-\frac1{c^2}\pdd{v_{1z}}{t}&=0, &
+ \Delta P_1-\frac1{c^2}\pdd{P_1}{t}&=0.
+ \end{aligned}\right.
+\]
+On cherche les solutions de l’équation de d’Alembert scalaire
+\[
+ \Delta a-\frac1{c^2}\pdd{a}{t}=0,\qquad
+ \Delta a=\pdd{a}{x}+\pdd{a}{y}+\pdd{a}{z},\qquad a(M,t)=a(x,y,z,t)=v_{1x}\text{ ou }P_1.
+\]
+\remaq Les résultats seront valables dans n’importe quelle base.
+\subsubsection{Onde plane}\label{s:plane}
+\cad{Pour une \textbf{onde plane}, le champ scalaire ne dépend que d’une seule coordonnée spatiale, pour un choix judicieux de la base.}
+\begin{exemple}\examtitle{Exemple}
+\deuxcol{.39}{\begin{tikzpicture}[scale=.80]
+\draw[violetel,thick] (-.15,-.88)--(.91,-.25)--(.91,1.30)--(-.15,.66)--cycle;
+\draw[axe] (-1.6,0)--(2.15,0) node[right,pet]{\(Ox\)};
+\draw (.37,-.07)--(.37,.07) node[below=4pt,pet]{\(x\)};
+\draw[champ] (.38,.34)--(1.28,.34) node[right,pet]{\(\vone\)};
+\node[pet,violetel,anchor=west] at (1.14,1.05){\(P_1=\cste\)};
+\end{tikzpicture}}{\(a(M,t)=a(x,t)\). Dans ce cas, \(\vone(M,t)=\vone(x,t)\) et \(P_1(M,t)=P_1(x,t)\).}
+\end{exemple}
+L’équation d’Euler linéarisée, \(\displaystyle\mu_0\pd{\vone}{t}=-\grad P_1\), donne
+\[
+ \mu_0\pd{v_{1x}}{t}=-\pd{P_1}{x},\qquad
+ \mu_0\pd{v_{1y}}{t}=0,\qquad \mu_0\pd{v_{1z}}{t}=0.
+\]
+On en déduit \(v_{1y}=v_{1z}=0\), car \(\av{v_{1z}}=\av{v_{1y}}=0\).
+\cad{Une onde plane est \textbf{longitudinale}.}
+Pour les ondes planes recherchées, \(\Delta a=\partial^2a/\partial x^2\). L’équation de d’Alembert devient donc
+\[
+ \pdd{a}{x}-\frac1{c^2}\pdd{a}{t}=0.
+\]
+Sa solution générale est \(a(x,t)=\underbrace{f(x,t)}_{\text{OPP, }x\text{ croissant}}+\underbrace{g(x,t)}_{\text{OPP, }x\text{ décroissant}}\).
+\cad{Pour une onde plane progressive (OPP) parallèle à \(\ux\) et se propageant dans le sens des \(x\) croissants~:
+\[
+ a(M,t)=f(\OM\cdot\ux-ct).
+\]}
+Pour une OPP de direction \(\vec u\) et de même sens que \(\vec u\),
+\bmath{a(M,t)=f(\vec u\cdot\OM-ct)\quad\text{ou}\quad f\!\left(t-\frac{\vec u\cdot\OM}{c}\right).}
+\bmath{\begin{aligned}
+ P_1(x,t)&=f(\vec u\cdot\OM-ct),\\ v_{1x}(x,t)&=g(\vec u\cdot\OM-ct).
+ \end{aligned}}
+Si l’on écrit \(\vec u\cdot\OM+ct\), l’OPP se propage dans le sens opposé à \(\vec u\).
+\subsubsection{Solution générale}\label{s:generale}
+\cad{Toute solution de l’équation de d’Alembert à trois dimensions est une superposition d’ondes planes progressives qui couvrent tout l’espace.}
+\sstit{Remarques~:}
+\begin{enumerate}[label=\arabic*)]
+\item La superposition peut prendre une forme intégrale (superposition infinitésimale).
+\item Une OPP ne peut pas exister seule, car son extension spatiale est infinie. En revanche, une somme d’OPP peut exister.
+\end{enumerate}
+\subsection{Impédance acoustique}\label{s:impedance}
+On considère une OPP parallèle à \(\ux\), dans le sens des \(x\) croissants~:
+\[
+ P_1(x,t)=f(x-ct),\qquad \vone(x,t)=g(x-ct)\ux .
+\]
+L’équation d’Euler linéarisée donne \(\displaystyle\mu_0\pd{\vone}{t}=-\grad P_1\), soit \(\displaystyle\mu_0\pd{v_{1x}}{t}=-\pd{P_1}{x}\). Ainsi,
+\bmath{-c\mu_0 g'(x-ct)=-f'(x-ct).}
+Par ailleurs, la relation thermodynamique donne \(\displaystyle\dv(\vone)=-\chi_S\pd{P_1}{t}\), soit \(\displaystyle\pd{v_{1x}}{x}=-\chi_S\pd{P_1}{t}\). D’où
+\bmath{g'(x-ct)=\chi_Sc f'(x-ct).}
+On intègre avec le changement de variable \(u=x-ct\)~:
+\[
+ \left\{\begin{aligned}c\mu_0g'(u)&=f'(u),\\g'(u)&=\chi_Sc f'(u).\end{aligned}\right.
+\]
+Ces deux équations sont compatibles puisque \(c\mu_0=1/(\chi_Sc)\)~: en effet, \(c^2=1/(\mu_0\chi_S)\).
+Ainsi \(f'(u)=\mu_0c g'(u)\). En intégrant, \(f(u)=\mu_0cg(u)+\cste\), avec une constante nulle. Il vient
+\bmath{P_1(x,t)=\mu_0c\,v_{1x}(x,t).}
+L’\textbf{impédance acoustique} associée à une OPP parallèle à \(\vec u\) est
+\bmath{Z_a=\frac{P_1(M,t)}{v_1(M,t)}=\mu_0c.}
+\begin{result}[4]Pour une onde plane progressive, la surpression est proportionnelle à la vitesse. Le facteur de proportionnalité, appelé \textbf{impédance acoustique}, est indépendant du point \(M\) et du temps.\end{result}
+\begin{result}[4]\textbf{Remarque~:} si l’OPP se propage dans le sens des \(x\) décroissants, \(Z_a=-\mu_0c\).\end{result}
+Puisque \(Z_a=\mu_0c=\mu_0/\sqrt{\mu_0\chi_S}\), on a
+\bmath{Z_a=\sqrt{\frac{\mu_0}{\chi_S}}.}
+\(Z_a\) augmente si \(\mu_0\) augmente ou si \(\chi_S\) diminue.
+\begin{result}[3]L’impédance acoustique est d’autant plus importante que le milieu est dense et peu compressible.\end{result}
+\begin{exemple}\examtitle{Exemple}
+\(Z_{\rm eau}\gg Z_{\rm air}\). En effet, \(\mu_{\rm eau}\sim10^3\mu_{\rm air}\) et \(c_{\rm eau}\sim5c_{\rm air}\).
+\bmath{Z_{\rm eau}\simeq5\times10^3 Z_{\rm air}.}
+\appnum \(Z_{\rm eau}=1{,}4\times10^6\unit{kg\,m^{-2}\,s^{-1}}\) et \(Z_{\rm air}=4{,}1\times10^2\unit{kg\,m^{-2}\,s^{-1}}\).
+\end{exemple}
+
+
+\subsection{Ondes planes progressives harmoniques}\label{s:opph}
+\subsubsection{Définition}\label{s:opphdef}
+\cad{Une \textbf{onde plane progressive harmonique} (OPPH) est une onde plane progressive pour laquelle les fonctions \(f\) et \(g\) sont des fonctions cosinus ou sinus.}
+Pour une OPP parallèle à \(\ux\) et se propageant dans le sens des \(x\) croissants,
+\[
+ P_1(x,t)=A\cos\!\left[\omega\left(t-\frac{x}{c}\right)+\varphi\right].
+\]
+\bmath{\begin{aligned}
+ P_1(x,t)&=A\cos(\omega t-kx+\varphi),&k&=\frac{\omega}{c},\\
+ \vone(x,t)&=\frac A{\mu_0c}\cos(\omega t-kx+\varphi)\ux .
+ \end{aligned}}
+Pour une OPPH parallèle à \(\vec u\) et se propageant dans le sens de \(\vec u\),
+\begin{cadre}
+\[\begin{aligned}
+ P_1(M,t)&=A\cos(\omega t-\vec k\cdot\OM+\varphi),\\
+ \vone(M,t)&=\frac A{\mu_0c}\vec u\cos(\omega t-\vec k\cdot\OM+\varphi).
+\end{aligned}\]
+Le \textbf{vecteur d’onde} est \(\displaystyle\vec k=\frac{\omega}{c}\vec u\).
+\end{cadre}
+\sstit{Double périodicité}
+\begin{center}\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{.95\linewidth}{@{}X|X@{}}
+\textbf{Périodicité spatiale}&\textbf{Périodicité temporelle}\\ \hline
+\(k\)~: périodicité spatiale (\(\mathrm{rad\,m^{-1}}\)) & \(\omega\)~: pulsation (\(\mathrm{rad\,s^{-1}}\))\\
+\(\lambda=2\pi/k\)~: période spatiale ou longueur d’onde (m)& \(T=2\pi/\omega\)~: période (s)\\
+\(\nu=1/\lambda\)~: fréquence spatiale ou nombre d’onde (\(\mathrm{m^{-1}}\))& \(f=1/T\)~: fréquence (Hz)
+\end{tabularx}\end{center}
+\sstit{Ordres de grandeur}
+\begin{center}\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{l|cc}
+Longueur d’onde \(\lambda\)& À \(20\unit{Hz}\)& À \(20\unit{kHz}\)\\ \hline
+Air& \(17\unit m\)&\(1{,}7\unit{cm}\)\\
+Eau& \(70\unit m\)&\(7{,}0\unit{cm}\)
+\end{tabular}\end{center}
+\subsubsection{Notation complexe}\label{s:complexe}
+Aux champs \(P_1(M,t)\) et \(\vone(M,t)\), on associe
+\[
+ \phas{P_1}=A\expt{\jj(\omega t-\vec k\cdot\OM+\varphi)},\qquad
+ \phas{\vone}=\frac A{\mu_0c}\vec u\,\expt{\jj(\omega t-\vec k\cdot\OM+\varphi)}.
+\]
+On a \(P_1=\operatorname{Re}(\phas{P_1})\) et \(\vone=\operatorname{Re}(\phas{\vone})\).
+\remaq L’autre convention de signe, \(\expt{\jj(\vec k\cdot\OM-\omega t-\varphi)}\), est également possible. L’intérêt de la convention est de faciliter les calculs.
+\bmath{\pd{\phas{P_1}}{t}=\jj\omega\phas{P_1},\qquad \pd{\phas{\vone}}{t}=\jj\omega\phas{\vone}.}
+Puisque \(\vec k\cdot\OM=k_xx+k_yy+k_zz\), le gradient de la pression a pour composantes
+\[
+ \pd{\phas{P_1}}{x}=-\jj k_x\phas{P_1},\qquad
+ \pd{\phas{P_1}}{y}=-\jj k_y\phas{P_1},\qquad
+ \pd{\phas{P_1}}{z}=-\jj k_z\phas{P_1}.
+\]
+\imp{4}{\grad\phas{P_1}=-\jj\vec k\,\phas{P_1}.}
+Pour la divergence,
+\[
+ \dv(\phas{\vone})=\pd{\phas{v_x}}{x}+\pd{\phas{v_y}}{y}+\pd{\phas{v_z}}{z}
+ =(-\jj k_x\phas{v_x})+(-\jj k_y\phas{v_y})+(-\jj k_z\phas{v_z}).
+\]
+\imp{4}{\dv(\phas{\vone})=-\jj\vec k\cdot\phas{\vone}.}
+Le rotationnel s’écrit
+\[
+ \rot(\phas{\vone})=
+ \begin{pmatrix}\partial/\partial x\\\partial/\partial y\\\partial/\partial z\end{pmatrix}
+ \wedge\begin{pmatrix}\phas{v_{1x}}\\\phas{v_{1y}}\\\phas{v_{1z}}\end{pmatrix}.
+\]
+\imp{4}{\rot(\phas{\vone})=-\jj\vec k\wedge\phas{\vone}.}
+\remaq Avec la convention opposée, il faut tout multiplier par \(-1\).
+\remaq Ces formules sont vraies dans n’importe quelle base.
+\begin{exemple}\examtitle{Exemple}
+L’équation d’Euler \(\displaystyle\mu_0\pd{\vone}{t}=-\grad P_1\) s’écrit
+\[
+ \mu_0\jj\omega\phas{\vone}=\jj\vec k\,\phas{P_1},
+ \qquad \phas{\vone}=\frac{\vec k}{\mu_0\omega}\phas{P_1}.
+\]
+D’où \(P_1=(\mu_0\omega/k)v_1=\mu_0c\,v_1\). On retrouve facilement \(Z_a=\mu_0c\)~: cette méthode est à privilégier.
+Toute OPP suivant \(\vec u\) est une somme d’OPPH suivant \(\vec u\). Comme \(Z_a=\mu_0c\) est indépendant de \(\omega\), cette impédance est valable pour toute OPP.
+\begin{result}[4]\textbf{Remarque~:} la notion d’impédance est valable uniquement pour une OPP.\end{result}
+\end{exemple}
+Pour le laplacien,
+\[
+ \Delta\phas{P_1}=\pdd{\phas{P_1}}{x}+\pdd{\phas{P_1}}{y}+\pdd{\phas{P_1}}{z}
+ =(-\jj k_x)^2\phas{P_1}+(-\jj k_y)^2\phas{P_1}+(-\jj k_z)^2\phas{P_1}.
+\]
+\imp{4}{\Delta\phas{P_1}=-k^2\phas{P_1},}
+où \(k^2=k_x^2+k_y^2+k_z^2\). De même,
+\bmath{\Delta\phas{\vone}=-k^2\phas{\vone}.}
+\begin{exemple}\examtitle{Exemple}
+L’équation de d’Alembert \(\displaystyle\Delta P_1-\frac1{c^2}\pdd{P_1}{t}=0\) donne
+\[
+ -k^2\phas{P_1}-\frac1{c^2}(\jj\omega)^2\phas{P_1}=0.
+\]
+On retrouve \(\displaystyle k^2=\frac{\omega^2}{c^2}\).
+\end{exemple}
+\subsubsection{Intérêt des OPPH}\label{s:interet}
+\begin{enumerate}[label=\arabic*)]
+\item Comme une OPP, une OPPH n’existe pas seule~: son extension spatiale est infinie.
+\item La famille des OPPH est une famille génératrice des OPP. Dans le chapitre précédent, toute OPP unidimensionnelle s’écrivait comme une somme d’OPPH sur \(\omega\). Dans ce chapitre, la solution générale de l’équation de d’Alembert à trois dimensions est une somme d’OPPH portant \textbf{à la fois sur \(\omega\) et sur \(\vec k\)}, c’est-à-dire sur les fréquences et les sens de propagation.
+\end{enumerate}
+
+
+\section{Aspect énergétique}\label{s:energie}
+Une onde sonore propage de l’énergie, par exemple par l’intermédiaire de l’énergie cinétique des molécules. On associe une énergie sonore à l’onde et on cherche une équation de la forme
+\[
+ \pd{e}{t}+\dv\vec\Pi=0.
+\]
+\textbf{Rappel~:} en électromagnétisme,
+\[
+ \pd{u_{\rm EM}}{t}+\dv\vec\Pi=-\vec j\cdot\vec E,
+\]
+où \(u_{\rm EM}\) est l’énergie volumique et \(\vec\Pi\) le vecteur densité de courant d’énergie.
+\subsection{Équation locale du bilan énergétique}\label{s:locale}
+\[
+ \mu_0\pd{\vone}{t}=-\grad P_1\quad(1),\qquad \dv(\vone)=-\chi_S\pd{P_1}{t}\quad(2).
+\]
+On multiplie scalairement (1) par \(\vone\), selon la même méthode que pour la démonstration des théorèmes énergétiques de première année~:
+\[
+ \mu_0\pd{\vone}{t}\cdot\vone=-\grad P_1\cdot\vone,\qquad
+ \pd{}{t}\left(\tfrac12\mu_0v_1^2\right)=-\grad P_1\cdot\vone .
+\]
+Or \(\dv(P_1\vone)=P_1\dv(\vone)+\vone\cdot\grad P_1\). Donc
+\[
+ \pd{}{t}\left(\tfrac12\mu_0v_1^2\right)=P_1\dv(\vone)-\dv(P_1\vone).
+\]
+En injectant (2),
+\[
+ \pd{}{t}\left(\tfrac12\mu_0v_1^2\right)=P_1\left(-\chi_S\pd{P_1}{t}\right)-\dv(P_1\vone).
+\]
+\imp{4}{\pd{}{t}\left[\tfrac12\mu_0v_1^2+\tfrac12\chi_SP_1^2\right]+\dv(P_1\vone)=0.}
+\cad{On définit~:
+\begin{itemize}
+\item la \textbf{densité volumique d’énergie sonore} \(\displaystyle e=\tfrac12\mu_0v_1^2+\tfrac12\chi_SP_1^2\)~; unité~: \(\mathrm{J\,m^{-3}}\)~;
+\item le \textbf{vecteur de Poynting sonore} \(\vec\Pi=P_1\vone\), ou vecteur densité de courant d’énergie sonore~; unité~: \(\mathrm{W\,m^{-2}}\).
+\end{itemize}}
+\subsection{Interprétation des termes}\label{s:interp}
+\begin{itemize}
+\item \(\tfrac12\mu_0v_1^2\) est l’\textbf{énergie cinétique volumique} des particules fluides associée à l’écoulement. En effet, au premier ordre non nul,
+\[
+ \tfrac12\mu v^2=\tfrac12(\mu_0+\mu_1)v_1^2\simeq\tfrac12\mu_0v_1^2 .
+\]
+\item \(\tfrac12\chi_SP_1^2\) est l’\textbf{énergie potentielle volumique} associée à la surpression. Dans les écoulements sonores compressibles, les forces intérieures de pression travaillent.
+\item \(e\) est l’\textbf{énergie mécanique volumique} des particules fluides.
+\item \(\vec\Pi=P_1\vone\).
+\end{itemize}
+\deuxcol{.30}{\begin{tikzpicture}[x=1cm,y=.9cm]
+\draw[trait] (0,-.93)--(0,.92); \node[pet,above] at (0,.97){interface};
+\node at (-.9,0){\zone{1}};\node at (1.85,0){\zone{2}};
+\foreach \y in {-.57,.57}\draw[champ] (0,\y)--(.65,\y) node[right,pet]{\(\vone\)};
+\draw[electron] (0,0)--(.44,0) node[right,pet]{\(\dd^2\vec S\)};
+\end{tikzpicture}}{On cherche la puissance des forces de pression exercées par \zone{1} sur \zone{2} au niveau de l’élément de surface \(\dd^2S\)~:
+\[
+ \dd^2\mathcal P_{1\to2}=(P_0+P_1)\,\dd^2\vec S\cdot\vone.
+\]}
+La puissance par unité de surface vaut \(\displaystyle\frac{\dd^2\mathcal P_{1\to2}}{\dd^2S}=(P_0+P_1)v_1\). En moyenne,
+\[
+ \left\langle\frac{\dd^2\mathcal P_{1\to2}}{\dd^2S}\right\rangle
+ =\av{(P_0+P_1)v_1}
+ =\underbrace{P_0\av{v_1}}_{=0}+\av{P_1v_1}=\av{P_1v_1}.
+\]
+On en déduit que \(P_1\vone\) est la \textbf{puissance par unité de surface} transférée par l’onde sonore.
+\deuxcol{.33}{\begin{tikzpicture}[scale=.84]
+\draw[fill=black!4,trait] (-1.20,.56) .. controls (-1.45,.05) and (-.78,-.01) .. (-.68,-.38)
+ .. controls (-.56,-.92) and (.30,-.91) .. (.69,-.64)
+ .. controls (1.02,-.40) and (.96,.07) .. (.48,.27)
+ .. controls (.16,.35) and (-.83,1.05) .. (-1.20,.56) -- cycle;
+\foreach \x/\y in {-.81/.34,-.15/.10,.54/-.36}\draw[fleche] (\x,\y)--++(.49,.58);
+\node[pet,above] at (-.28,1.02){\(\vec n\)}; \node[pet,left] at (-1.21,.56){\(S\)};
+\end{tikzpicture}}{Le flux \(\displaystyle\iint_S\vec\Pi\cdot\dd^2\vec S\) est la puissance transférée par l’onde sonore à travers la surface \(S\), par l’intermédiaire des forces de pression.}
+\subsection{Bilan d’énergie macroscopique}\label{s:macro}
+\deuxcol{.33}{\begin{tikzpicture}[scale=.79,declare function={ray(\a)=1+.20*cos(2*(\a-40))+.09*sin(3*\a);derive(\a)=-.4*sin(2*(\a-40))+.27*cos(3*\a);}]
+\draw[trait] plot[domain=0:360,samples=90,smooth,variable=\a] ({ray(\a)*cos(\a)},{ray(\a)*sin(\a)})--cycle;
+\foreach \a in {2,48,93,142,185,235,290}{
+ \pgfmathsetmacro{\nx}{ray(\a)*cos(\a)+derive(\a)*sin(\a)}
+ \pgfmathsetmacro{\ny}{ray(\a)*sin(\a)-derive(\a)*cos(\a)}
+ \draw[fleche] ({ray(\a)*cos(\a)},{ray(\a)*sin(\a)})--++({.37*\nx},{.37*\ny});}
+\node at (.13,.08){\(V\)}; \node[pet] at (1.55,.47){\(\Sigma\)};
+\end{tikzpicture}}{La surface \(\Sigma\) est \textbf{fixe}, \textbf{fermée} et \textbf{indéformable}. On intègre sur le volume \(V\) l’équation \(\displaystyle\pd e t+\dv\vec\Pi=0\)~:
+\[
+ \iiint_V\pd e t\,\dd^3\tau+\iiint_V\dv\vec\Pi\,\dd^3\tau=0.
+\]}
+\imp{4}{\frac{\dd}{\dd t}\iiint_V e\,\dd^3\tau=-\oiint_{\Sigma}\vec\Pi\cdot\dd^2\vec S.}
+\begin{result}[4]
+\[
+ \frac{\dd E_{\rm sonore}}{\dd t}=-\,\text{puissance transférée vers l’extérieur à travers }\Sigma .
+\]
+\(E_{\rm sonore}\) est l’énergie sonore contenue dans \(V\).
+\end{result}
+Ce bilan traduit la conservation de l’énergie sonore. Dans l’équation locale \(\partial e/\partial t+\dv\vec\Pi=0\), le second membre nul traduit la conservation de l’énergie sonore dans un milieu sans frottements.
+\subsection{Cas d’une onde plane progressive}\label{s:eopp}
+On a \(\displaystyle e=\tfrac12\mu_0v_1^2+\tfrac12\chi_SP_1^2\) et \(\vec\Pi=P_1\vone\). Pour une OPP de direction et de sens \(\vec u\), \(P_1=\mu_0c\,v_1\). Ainsi,
+\[
+ e=\tfrac12\mu_0v_1^2+\tfrac12\underbrace{\chi_S\mu_0^2c^2}_{=\mu_0}v_1^2.
+\]
+\cad{Dans une OPP, l’énergie sonore se répartit également entre l’énergie cinétique et l’énergie potentielle~:
+\[e=\mu_0v_1^2.\]}
+De plus, \(\vec\Pi=P_1\vone=\mu_0c\,v_1\vone=\mu_0c\,v_1^2\vec u\).
+\bmath{\vec\Pi=c\,e\,\vec u.}
+\cad{Pour une OPP, l’énergie sonore se propage à la vitesse \(c\vec u\).}
+\textbf{Rappel~:} en mécanique des fluides, le vecteur densité de courant de masse est \(\vec j=\mu\vec v\). En électromagnétisme, le vecteur densité de courant de charges est \(\vec j=\rho_{\rm mobile}\vec v\).
+\sstit{Remarques~:}
+\begin{enumerate}[label=\arabic*)]
+\item \deuxcol{.33}{\begin{tikzpicture}[scale=.72]
+\draw[violetel,thick] (-.40,-.8)--(.47,-.25)--(.47,1.2)--(-.40,.64)--cycle;
+\draw[axe] (-1.5,0)--(1.7,0) node[right,pet]{\(Ox\)};
+\draw (.08,-.06)--(.08,.06) node[below=2pt,pet]{\(x\)};
+\node[pet,violetel,right] at (.51,.90){\(P_1,v_1\)};\node[pet] at (1.35,.48){\(\vec u=\ux\)};
+\end{tikzpicture}}{L’énergie sonore est infinie sur tout l’espace, ce qui illustre à nouveau le caractère irréaliste d’une OPP isolée.}
+\item Pour des OPPH,
+\[
+ P_1(M,t)=P_{1m}\cos(\omega t-\vec k\cdot\vec r+\varphi),\qquad
+ \vone(M,t)=v_{1m}\cos(\omega t-\vec k\cdot\vec r+\varphi)\vec u .
+\]
+Comme \(\av{e}=\mu_0\av{v_1^2}\), on a
+\bmath{\av{e}=\frac{\mu_0v_{1m}^2}{2}.}
+De même, \(\av{\vec\Pi}=c\av{e}\vec u\), soit
+\bmath{\av{\vec\Pi}=\frac{c\mu_0v_{1m}^2}{2}\vec u.}
+Une nouvelle fois, l’énergie sonore sur tout l’espace est infinie~:
+\[
+ \av{E_{\rm sonore}}_V=\frac{\mu_0v_{1m}^2}{2}V,\qquad
+ \av{E_{\rm sonore}}_{\rm espace}\longrightarrow\infty .
+\]
+On peut utiliser les puissances complexes~:
+\[
+ \av{\tfrac12\mu_0v_1^2}=\tfrac12\mu_0\av{v_1^2}
+ =\tfrac12\mu_0\,\operatorname{Re}\!\left(\tfrac12\phas{v_1}\phas{v_1}^{\,*}\right),\qquad
+ \av{\vec\Pi}=\av{P_1\vone}=\operatorname{Re}\!\left(\tfrac12\phas{P_1}\phas{\vone}^{\,*}\right).
+\]
+\end{enumerate}
+
+
+\subsection{Intensité sonore et décibels}\label{s:db}
+\cad{L’\textbf{intensité sonore} est la puissance moyenne transférée par unité de surface~:
+\[
+ I=\av{\Pi}.\qquad \text{Unité~: }\mathrm{W\,m^{-2}}.
+\]}
+\begin{cadre}\textbf{Intensité sonore en décibels}
+\[
+ I_{\rm dB}=10\log\frac{I}{I_0},\qquad I_0=1\times10^{-12}\unit{W\,m^{-2}}.
+\]
+\(I_0\) est l’intensité de référence.
+\end{cadre}
+\(I_0\) correspond au seuil d’audition à \(4\unit{kHz}\) pour une oreille humaine moyenne. L’intérêt de cette échelle tient au fait que l’oreille humaine est un détecteur logarithmique~: multiplier l’intensité par 10 correspond à un doublement du volume perçu.
+\Needspace{7\baselineskip}\sstit{Ordres de grandeur}
+L’échelle s’étend de \(0\unit{dB}\) à \(120\)--\(130\unit{dB}\) (douleur).
+\begin{center}\renewcommand{\arraystretch}{1.14}
+\begin{tabular}{@{}lr@{}}
+Ronronnement d’un chat & \(15\unit{dB}\)\\
+Conversation entre deux personnes & \(60\)--\(70\unit{dB}\)\\
+Marteau-piqueur & \(110\unit{dB}\)\\
+Avion au décollage & \(120\unit{dB}\)
+\end{tabular}\end{center}
+\subsection{Retour sur l’approximation acoustique}\label{s:retour}
+On considère \(I=10\unit{W\,m^{-2}}\), valeur maximale de \(I\) dans les conditions usuelles.
+\[
+ I_{\rm dB}=10\log\left(\frac{10}{10^{-12}}\right)=130\unit{dB}.
+\]
+Avec le modèle d’une OPPH, \(\displaystyle\av{\Pi}=\frac{c\mu_0 v_{1m}^2}{2}\).
+\bmath{\begin{aligned}
+ v_{1m}&=\sqrt{\frac{2\av{\Pi}}{c\mu_0}}=0{,}2\unit{m\,s^{-1}},\\
+ P_{1m}&=\mu_0c\,v_{1m}=1\times10^{-3}P_0,\\
+ \mu_{1m}&=\mu_0\chi_S P_{1m}=6\times10^{-4}\mu_0.
+ \end{aligned}}
+Dans l’approximation acoustique, on a linéarisé les équations en considérant \(\mu_1/\mu_0\ll1\) et \(P_1/P_0\ll1\). Ces conditions sont bien vérifiées.
+La vitesse \(v_1\) intervient principalement dans l’équation d’Euler~:
+\[
+ (\mu_0+\mu_1)\left[\pd{\vone}{t}+(\vone\cdot\grad)\vone\right]=-\grad P_1 .
+\]
+L’approximation acoustique revient à supposer
+\[
+ \left\|\pd{\vone}{t}\right\|\gg\|(\vone\cdot\grad)\vone\|.
+\]
+Elle est valable si \(\displaystyle\frac{v_1}{T}\gg\frac{v_1^2}{\lambda}
+ \ \Longleftrightarrow\ \frac{\lambda}{T}\gg v_1
+ \ \Longleftrightarrow\ c_{\rm son}\gg v_1\).
+Ici \(v_{1m}=0{,}2\unit{m\,s^{-1}}\ll340\unit{m\,s^{-1}}\)~: l’approximation acoustique est validée.
+
+
+\section{Ondes sphériques harmoniques}\label{s:sphere}
+On étudie une onde à trois dimensions. On considère une sphère pulsante dans un fluide, dont le rayon oscille.
+\deuxcol{.39}{\begin{tikzpicture}[scale=.90]
+\draw[trait] (0,0) circle (.69);\fill (0,0) circle (1.3pt) node[below,pet]{\(O\)};
+\draw[fleche] (0,0)--(28:.69) node[pos=.70,above left,pet]{\(r(t)\)};
+\draw[dashed,rougechamp] (0,0)--(195:1.55);\draw[champ] (195:1.55)--(195:2.08) node[below,pet]{\(\vec u_r\)};
+\foreach \a in {15,75,142,219,308}\draw[electron] (\a:1.01)--(\a:1.34);
+\node[violetel,pet,align=center] at (1.70,-.83){espace\\infini};
+\end{tikzpicture}}{Le rayon s’écrit \(r(t)=r_0+a\cos(\omega t)\). L’onde sonore engendrée par l’oscillation de la sphère a la symétrie sphérique de la source~:
+\[
+ \begin{aligned}
+ P_1(M,t)&=P_1(r,t),\\
+ \vone(M,t)&=v_1(r,t)\vec u_r,\\
+ \mu_1(M,t)&=\mu_1(r,t).
+ \end{aligned}
+\]}
+\begin{exemple}\examtitle{Exemple}
+\deuxcol{.30}{\begin{tikzpicture}[scale=.72]
+\draw (0,0) circle (.77); \node[pet,align=center] at (0,0){bulle\\d’air};
+\foreach \a in {40,142,215,315}{\begin{scope}[rotate=\a]
+\draw[bleurep] (1.1,-.12) to[bend right] (1.18,0) to[bend left] (1.26,.12);
+\end{scope}}
+\end{tikzpicture}}{Cf. sujet Khass.}
+\end{exemple}
+\subsection{Champ de surpression}\label{s:surpression}
+On cherche une solution \(P_1(M,t)=P_1(r,t)\) de l’équation de d’Alembert
+\[
+ \Delta P_1-\frac1{c^2}\pdd{P_1}{t}=0.
+\]
+En coordonnées sphériques, avec la symétrie sphérique, \(\displaystyle\Delta P_1=\frac1r\pdd{}{r}(rP_1)\). Ainsi,
+\[
+ \frac1r\pdd{}{r}(rP_1)-\frac1{c^2}\pdd{P_1}{t}=0,\qquad
+ \pdd{}{r}(rP_1)-\frac1{c^2}\pdd{}{t}(rP_1)=0.
+\]
+En posant \(f(r,t)=rP_1(r,t)\), on retrouve l’équation de d’Alembert à une dimension~:
+\[
+ \pdd f r-\frac1{c^2}\pdd f t=0.
+\]
+D’après le chapitre sur les ondes unidimensionnelles, la solution générale est
+\[
+ f(r,t)=\underbrace{g(r-ct)}_{\text{propagation à }r\text{ croissant}}
+       +\underbrace{h(r+ct)}_{\text{propagation à }r\text{ décroissant}}.
+\]
+\deuxcol{.30}{\begin{tikzpicture}[scale=.79]
+\draw (0,0) circle(.28);
+\foreach \a in {42,135,232,310}{
+  \draw[violetel] (\a-12:.74) arc[start angle=\a-12,end angle=\a+12,radius=.74];
+  \draw[electron] (\a:.85)--(\a:1.40);}
+\end{tikzpicture}}{Dans l’espace infini, la propagation a lieu uniquement dans le sens des \(r\) croissants. Il n’y a pas de propagation à \(r\) décroissant~:
+\[
+ P_1(r,t)=\frac{g(r-ct)}{r}.
+\]}
+Les conditions aux limites de mécanique des fluides pour un fluide parfait sont les suivantes~:
+\begin{itemize}
+\item \(P_1\) est continu si la membrane de la bulle est sans masse~;
+\item \(\vone\cdot\vec u_r\) est continu au niveau de la membrane de rayon \(r=r_0+a\cos(\omega t)\).
+\end{itemize}
+Par conséquent, \(v_1(M,t)\) et \(P_1(M,t)\) ont une dépendance temporelle sinusoïdale de pulsation \(\omega\)~:
+\[
+ P_1(r,t)=\frac A r\cos\!\left[\omega\left(t-\frac r c\right)+\varphi\right].
+\]
+\imp{3}{P_1(r,t)=\frac A r\cos(\omega t-kr+\varphi),\qquad k=\frac{\omega}{c}.}
+\subsection{Champ des vitesses}\label{s:vitesses}
+Avec l’équation d’Euler linéarisée \(\displaystyle\mu_0\pd{\vone}{t}=-\grad P_1\), on obtient
+\[
+ \mu_0\pd{v_1}{t}=-\pd{P_1}{r}
+ =\frac A{r^2}\cos(\omega t-kr+\varphi)-\frac{Ak}{r}\sin(\omega t-kr+\varphi).
+\]
+Il vient
+\[
+ v_1(r,t)=\frac A{\mu_0r^2\omega}\sin(\omega t-kr+\varphi)
+        +\frac{Ak}{\mu_0r\omega}\cos(\omega t-kr+\varphi).
+\]
+\bmath{\vone(r,t)=\frac A{\mu_0\omega}\left[
+ \underbrace{\frac{\sin(\omega t-kr+\varphi)}{r^2}}_{\text{terme de champ proche}}
+ +\underbrace{\frac{k}{r}\cos(\omega t-kr+\varphi)}_{\text{terme de champ lointain}}\right]\vec u_r.}
+Le terme de champ lointain, en \(1/r\), domine dans \(v_1(r,t)\) si
+\[
+ \frac{k}{r}\gg\frac1{r^2}\quad\Longleftrightarrow\quad
+ \frac{2\pi}{\lambda r}\gg\frac1{r^2}\quad\Longleftrightarrow\quad
+ \boxed{r\gg\frac{\lambda}{2\pi}}.
+\]
+Le terme de champ proche domine lorsque \(r\ll\lambda/(2\pi)\).
+Si \(r\simeq\lambda/(2\pi)\), il faut considérer les deux termes.
+\remaq Si \(r\gg\lambda/(2\pi)\),
+\[
+ \vone(M,t)=\frac{Ak}{\mu_0\omega r}\cos(\omega t-kr+\varphi)\vec u_r
+ =\frac1{\mu_0c}\frac{A\cos(\omega t-kr+\varphi)}{r}\vec u_r .
+\]
+\bmath{\vone(M,t)=\frac{P_1(r,t)}{\mu_0c}\vec u_r.}
+Pour le terme de champ lointain, les champs de vitesse et de pression sont proportionnels.
+\subsection{Intensité sonore}\label{s:intensite}
+On a \(\vec\Pi(M,t)=P_1(M,t)\vone(M,t)\). Ainsi,
+\bmath{\vec\Pi(M,t)=\frac{A^2}{\mu_0\omega r}\left[
+ \frac{\sin(\omega t-kr+\varphi)\cos(\omega t-kr+\varphi)}{r^2}
+ +\frac{k\cos^2(\omega t-kr+\varphi)}{r}\right]\vec u_r.}
+\imp{2}{\av{\vec\Pi}=\frac{kA^2}{2\mu_0\omega r^2}\vec u_r.}
+\cad{Seul le terme de champ lointain contribue à la propagation de l’énergie sonore.}
+\deuxcol{.28}{\begin{tikzpicture}[scale=.85]
+\draw[trait] (0,0) circle(.79);\fill (0,0) circle(1.2pt) node[below right,pet]{\(O\)};
+\foreach \a in {0,47,83,121,168,211,255,301}{\draw[fleche] (\a:.79)--(\a:1.07);}
+\node[pet] at (1.30,.27){\(\Sigma\)};
+\end{tikzpicture}}{On considère la surface sphérique \(\Sigma\), de centre \(O\) et de rayon \(r\). Le flux s’écrit
+\[
+ \iint_{\Sigma}\av{\vec\Pi}\cdot\dd^2\vec S
+ =\frac{kA^2}{2\mu_0\omega r^2}\,4\pi r^2
+ =\frac{4\pi kA^2}{2\mu_0\omega}.
+\]}
+Ce résultat est indépendant de \(r\), ce qui traduit la conservation de l’énergie.
+\deuxcol{.34}{\begin{tikzpicture}[scale=.86]
+\draw (0,0) circle (.65) (0,0) circle (1.18);
+\foreach \a in {0,53,113,177,247,311}{\draw[champ] (\a:.65)--(\a:.86); \draw[champ] (\a:1.18)--(\a:1.43);}
+\fill (0,0) circle(1.2pt);
+\draw[fleche] (0,0)--(24:.65) node[midway,above,pet]{\(r_1\)};
+\draw[fleche] (0,0)--(216:1.18) node[pos=.78,below right,pet]{\(r_2\)};
+\node[pet] at (.67,.48){\(\Sigma_1\)};\node[pet] at (1.33,.79){\(\Sigma_2\)};
+\end{tikzpicture}}{On dresse le bilan d’énergie sonore entre \(t\) et \(t+\dd t\) pour le volume compris entre \(\Sigma_1\) et \(\Sigma_2\).}
+\[
+ \left\langle\frac{\dd E_{\rm sonore}}{\dd t}\right\rangle
+ =\left\langle\oiint_{\Sigma_1}\vec\Pi\cdot\dd^2\vec S-
+                \oiint_{\Sigma_2}\vec\Pi\cdot\dd^2\vec S\right\rangle
+ =\oiint_{\Sigma_1}\av{\vec\Pi\cdot\dd^2\vec S}
+ -\oiint_{\Sigma_2}\av{\vec\Pi\cdot\dd^2\vec S}.
+\]
+\bmath{\left\langle\frac{\dd E_{\rm sonore}}{\dd t}\right\rangle=0.}
+La décroissance de la surpression en \(1/r\) traduit le fait que l’énergie se répartit sur une surface de plus en plus grande à mesure que l’on s’éloigne de la source.
+\remaq Il reste deux inconnues, \(A\) et \(\varphi\). Pour les déterminer, on écrit les conditions aux limites. La condition cinématique est
+\[
+ v_1(\underbrace{r_0+a\cos(\omega t)}_{R(t)},t)=\dot R .
+\]
+Si \(a\ll r_0\), on peut faire l’approximation \(v_1(r_0,t)=\dot R\).
+
+
+\section{Réflexion et transmission}\label{s:reflexion}
+\figs{
+\draw[axe] (-3.95,0)--(4.0,0) node[right,pet]{\(x\)};
+\draw[dashed] (0,-1.60)--(0,1.35); \node[pet,below left] at (-.05,0){\(0\)};
+\node at (-2.03,1.23){\zone{1}}; \node at (2.03,1.23){\zone{2}};
+\node[pet] at (-2.03,.72){\(\mu'_0,\ \chi'_S,\ c'\)};\node[pet] at (2.03,.72){\(\mu''_0,\ \chi''_S,\ c''\)};
+\draw[fleche] (0,-.52)--(-.68,-.52) node[left,pet]{\(P_0\)};
+\draw[fleche] (0,-.52)--(.68,-.52) node[right,pet]{\(P_0\)};
+\node[pet,below] at (0,-1.60){interface sans masse};
+\draw[electron] (-3.65,-.45) to[out=35,in=180] (-3.41,-.36) to[out=0,in=180] (-3.16,-.49) to[out=0,in=209] (-2.86,-.34);
+\node[pet,below,violetel] at (-3.23,-.53){onde incidente};
+\draw[electron] (-1.53,-1.05) to[out=154,in=0] (-1.77,-.97) to[out=180,in=0] (-2.0,-1.09) to[out=180,in=-25] (-2.32,-.96);
+\node[pet,below,violetel] at (-2.40,-1.13){onde réfléchie};
+\draw[electron] (2.52,-.45) to[out=35,in=180] (2.77,-.36) to[out=0,in=180] (3.01,-.49) to[out=0,in=209] (3.34,-.34);
+\node[pet,below,violetel] at (2.91,-.53){onde transmise};}
+Deux fluides non miscibles sont séparés par une interface sans masse.
+\sstit{Problématique}
+Une onde incidente rencontre l’interface et engendre une onde réfléchie et une onde transmise. L’objectif est de calculer ces deux ondes.
+\remaq L’onde incidente provoque une oscillation de l’interface~; c’est cette oscillation qui engendre les ondes réfléchie et transmise.
+
+On note respectivement \(P_i(M,t)\), \(\vec v_i(M,t)\) les champs de l’onde incidente~; \(P_r(M,t)\), \(\vec v_r(M,t)\) ceux de l’onde réfléchie~; et \(P_t(M,t)\), \(\vec v_t(M,t)\) ceux de l’onde transmise.
+
+On cherche des solutions sous forme d’OPPH. Pour des solutions sous forme d’OPP, cf. chapitre sur les ondes unidimensionnelles.
+\[
+ \left\{\begin{aligned}
+ \phas{P_i}(M,t)&=A\expt{\jj(\omega t-k'x)},\\
+ \phas{\vec v_i}(M,t)&=\frac A{\mu'_0c'}\expt{\jj(\omega t-k'x)}\ux;
+ \end{aligned}\right.\quad
+ \left\{\begin{aligned}
+ \phas{P_r}(M,t)&=\phas B\expt{\jj(\omega t+k'x)},\\
+ \phas{\vec v_r}(M,t)&=-\frac{\phas B}{\mu'_0c'}\expt{\jj(\omega t+k'x)}\ux .
+ \end{aligned}\right.
+\]
+\[
+ \left\{\begin{aligned}
+ \phas{P_t}(M,t)&=\phas C\expt{\jj(\omega t-k''x)},\\
+ \phas{\vec v_t}(M,t)&=\frac{\phas C}{\mu''_0c''}\expt{\jj(\omega t-k''x)}\ux .
+ \end{aligned}\right.
+\]
+\remaq Le signe moins de \(\vec v_r\) vient de ce que l’impédance acoustique change de signe lorsque le sens de propagation s’inverse.
+\remaq \(A\) est réel~: on peut choisir l’origine des temps de sorte qu’il n’y ait pas de déphasage pour l’onde incidente. En revanche, \(\phas B\) et \(\phas C\) sont complexes~: un déphasage est \textit{a priori} possible.
+\subsection{Conditions aux limites}\label{s:limites}
+Il y a deux inconnues, \(\phas B\) et \(\phas C\). Il faut deux équations.
+\begin{enumerate}[label=\protect\zone{\arabic*},leftmargin=7mm]
+\item \textbf{Condition limite cinématique}
+\bmath{\vec v'_1(0^-,t)\cdot\ux=\vec v''_1(0^+,t)\cdot\ux .}
+\item \textbf{Condition limite dynamique}
+\bmath{P'_1(0^-,t)=P''_1(0^+,t).}
+\end{enumerate}
+\remaq La membrane vibre et se trouve à la position \(\xi(t)\). En toute rigueur,
+\[
+ \begin{aligned}
+ v'_1(\xi(t)^-,t)&=v''_1(\xi(t)^+,t),&
+ P'_1(\xi(t)^-,t)&=P''_1(\xi(t)^+,t),\\
+ \dot\xi&=v'_1(\xi(t)^-,t)=v''_1(\xi(t)^+,t).
+ \end{aligned}
+\]
+On peut considérer que la membrane reste en \(O\) si l’amplitude de \(\xi(t)\) est petite devant la longueur d’onde \(\lambda\), soit \(v_1T\ll\lambda\), ou encore \(v_1\ll c_{\rm son}\). On retrouve l’approximation acoustique.
+\cad{Dans l’approximation acoustique, on écrit les conditions aux limites comme si la membrane restait en \(x=0\).}
+\subsection{Coefficients de réflexion et de transmission en amplitude}\label{s:amplitudes}
+\begin{cadre}
+\textbf{Coefficients de réflexion~:}
+\[
+ r_P=\frac{P_r(0^-,t)}{P_i(0^-,t)}\quad\text{en pression},\qquad
+ r_v=\frac{v_r(0^-,t)}{v_i(0^-,t)}\quad\text{en vitesse}.
+\]
+\textbf{Coefficients de transmission~:}
+\[
+ t_P=\frac{P_t(0^+,t)}{P_i(0^-,t)}\quad\text{en pression},\qquad
+ t_v=\frac{v_t(0^+,t)}{v_i(0^-,t)}\quad\text{en vitesse}.
+\]
+\end{cadre}
+Les coefficients complexes associés sont
+\[
+ \begin{aligned}
+ \phas{r_P}&=\frac{\phas{P_r}(0^-,t)}{\phas{P_i}(0^-,t)},&
+ \phas{t_P}&=\frac{\phas{P_t}(0^+,t)}{\phas{P_i}(0^-,t)},\\
+ \phas{r_v}&=\frac{\phas{v_r}(0^-,t)}{\phas{v_i}(0^-,t)},&
+ \phas{t_v}&=\frac{\phas{v_t}(0^+,t)}{\phas{v_i}(0^-,t)}.
+ \end{aligned}
+\]
+Avec l’équation \zone{1}, \(\displaystyle\frac A{\mu'_0c'}-\frac{\phas B}{\mu'_0c'}=\frac{\phas C}{\mu''_0c''}\), soit
+\bmath{\frac{A-\phas B}{Z'}=\frac{\phas C}{Z''}.}
+L’équation \zone{2} donne
+\bmath{A+\phas B=\phas C.}
+Il vient
+\[
+ \begin{aligned}
+ (1)&\ \Longleftrightarrow\ \frac{1-\phas{r_P}}{Z'}=\frac{\phas{t_P}}{Z''}
+      \ \Longleftrightarrow\ 1-\phas{r_P}=\frac{Z'}{Z''}\phas{t_P},\\
+ (2)&\ \Longleftrightarrow\ 1+\phas{r_P}=\phas{t_P}.
+ \end{aligned}
+\]
+En additionnant (1) et (2),
+\[
+ 2=\left(1+\frac{Z'}{Z''}\right)\phas{t_P},\qquad
+ \phas{t_P}=\frac{2Z''}{Z''+Z'},\qquad \phas{t_v}=\frac{2Z'}{Z'+Z''}.
+\]
+En réinjectant dans (2), \(\displaystyle\phas{r_P}=\frac{2Z''}{Z''+Z'}-1=\frac{Z''-Z'}{Z''+Z'}\).
+\sstit{Bilan}
+\imp{2}{\begin{aligned}
+ \phas{r_P}&=\frac{Z''-Z'}{Z'+Z''}=-\phas{r_v},\\
+ \phas{t_P}&=\frac{2Z''}{Z'+Z''}=\frac{Z''}{Z'}\phas{t_v}.
+ \end{aligned}}
+\sstit{Remarques~:}
+\begin{enumerate}[label=\arabic*)]
+\item Cette formule n’est pas exigible, mais elle est très classique et se retrouve toujours sous la même forme.
+\item Les coefficients de réflexion et de transmission sont toujours définis \textbf{au point de discontinuité}. Il faut indiquer en quel point les champs de pression et de vitesse sont pris.
+\item \textit{A posteriori}, on constate que tous les coefficients sont réels. Ici, il n’y a pas de déphasage. On pourrait interpréter ce résultat comme une conséquence de l’absence de frottements dans le modèle.
+\item \(t_P\geq0\) et \(t_v\geq0\). En revanche, \(r_P\) et \(r_v\) peuvent être positifs ou négatifs. L’onde transmise est toujours en phase avec l’onde incidente en \(O\). L’onde réfléchie peut être en opposition de phase avec l’onde incidente en \(O\).
+\item Si \(Z'=Z''\) (même milieu), \(r_P=r_v=0\)~: il n’y a pas d’onde réfléchie. De plus, \(t_P=t_v=1\)~: toute l’onde est transmise. Il y a \textbf{adaptation d’impédance}.
+\item \textbf{Cas limites.} Si \(Z'\gg Z''\), \(r_P=-1\), \(r_v=+1\), \(t_P=0\) et \(t_v=2\).
+\begin{exemple}\examtitle{Exemples}
+\deuxcol{.52}{\acinterface{eau}{air}}{\acbout{0}{instrument de musique ouvert}}
+\end{exemple}
+Si \(Z'\ll Z''\), \(r_P=+1\), \(r_v=-1\), \(t_P=2\) et \(t_v=0\).
+\begin{exemple}\examtitle{Exemples}
+\deuxcol{.52}{\acinterface{air}{eau}}{\acbout{1}{instrument de musique fermé}}
+\end{exemple}
+\cad{\textbf{Rappel~:} \(Z_{\rm eau}\simeq5\times10^3Z_{\rm air}\).}
+Dans les deux cas, il y a \textbf{réflexion totale}.
+\item L’ordre des milieux rencontrés a de l’importance.
+\end{enumerate}
+
+
+\subsection{Coefficients de réflexion et de transmission en énergie}\label{s:coeffenergie}
+\begin{cadre}
+\[\begin{aligned}
+ R&=\left|\frac{\av{\vec\Pi_r(0^-,t)\cdot\ux}}{\av{\vec\Pi_i(0^-,t)\cdot\ux}}\right|
+ &&\text{coefficient de réflexion en énergie},\\
+ T&=\frac{\av{\vec\Pi_t(0^+,t)\cdot\ux}}{\av{\vec\Pi_i(0^-,t)\cdot\ux}}
+ &&\text{coefficient de transmission en énergie}.
+\end{aligned}\]
+\end{cadre}
+\remaq La valeur absolue dans \(R\) vient de ce que \(\vec\Pi_r\) est de sens opposé à \(\vec\Pi_i\).
+\[
+ \begin{aligned}
+ \vec\Pi_i(x,t)&=P_i(x,t)v_i(x,t)\ux=\frac{P_i^2(x,t)}{Z'}\ux,\\
+ \vec\Pi_r(x,t)&=\frac{P_r^2(x,t)}{-Z'}\ux,\qquad
+ \vec\Pi_t(x,t)=\frac{P_t^2(x,t)}{Z''}\ux.
+ \end{aligned}
+\]
+On a \(\displaystyle\av{\Pi_i}=\operatorname{Re}\!\left(\tfrac12\frac1{Z'}\phas{P_i}\phas{P_i}^{\,*}\right)\).
+Or \(\phas{P_i}=A\expt{\jj(\omega t-k'x)}\), donc \(\phas{P_i}\phas{P_i}^{\,*}=A^2\), indépendamment de \(x\).
+\bmath{\av{\vec\Pi_i(x,t)}=\frac{A^2}{2Z'}\ux .}
+De même,
+\bmath{\av{\vec\Pi_r(x,t)}=-\frac{|\phas B|^2}{2Z'}\ux,\qquad
+       \av{\vec\Pi_t(x,t)}=\frac{|\phas C|^2}{2Z''}\ux .}
+On obtient
+\[
+ R=\frac{|\phas B|^2}{|A|^2}=|\phas{r_P}|^2=r_P^2,\qquad
+ T=\frac{Z'}{Z''}\frac{|\phas C|^2}{|A|^2}=\frac{Z'}{Z''}|\phas{t_P}|^2=\frac{Z'}{Z''}t_P^2 .
+\]
+\imp{2}{R=\frac{(Z'-Z'')^2}{(Z'+Z'')^2},\qquad T=\frac{4Z'Z''}{(Z'+Z'')^2}.}
+\sstit{Remarques~:}
+\begin{enumerate}[label=\arabic*)]
+\item Ici, \(|\phas{r_P}|^2=r_P^2\) et \(|\phas{t_P}|^2=t_P^2\). Ces égalités sont \textbf{fausses en général}~: elles ne sont vraies que si les coefficients sont réels.
+\item \(R\) et \(T\) ne dépendent pas de l’ordre des milieux rencontrés.
+\item Si \(Z'=Z''\), \(R=0\) et \(T=1\)~: la transmission est totale. Il y a \textbf{adaptation d’impédance}.
+\item \begin{result}[4]\[ R+T=1.\]\end{result}
+Cette égalité traduit la conservation de l’énergie sonore~: toute l’énergie incidente est soit réfléchie, soit transmise. C’est le cas dans ce modèle, où l’on néglige toute absorption ou dissipation.
+\item Dans les deux cas limites (\(Z'\gg Z''\) ou \(Z'\ll Z''\)), \(R=1\) et \(T=0\)~: il y a \textbf{réflexion totale}. Aucune énergie sonore n’est transmise.
+\end{enumerate}
+\appnum À l’interface eau/air, \(T=1{,}3\times10^{-3}\) et \(R=1-1{,}3\times10^{-3}\). On se trouve dans le cas limite \(Z_{\rm air}\ll Z_{\rm eau}\).
+\remaq Tous les calculs ont été faits en \textbf{incidence normale}. Dans un exercice, on peut rencontrer une \textbf{incidence oblique}. Les conséquences sont les suivantes~:
+\begin{itemize}
+\item les champs de vitesse ne sont plus normaux à l’interface~;
+\item dans la définition des coefficients de transmission et de réflexion, il faut tenir compte de l’angle d’incidence avec l’interface.
+\end{itemize}
+On peut démontrer les lois de Snell-Descartes pour les ondes sonores. La démonstration pour les ondes électromagnétiques figure dans le chapitre correspondant.
+\begin{exemple}\examtitle{Application pratique~: échographie}
+\deuxcol{.42}{\begin{tikzpicture}[x=1cm,y=.78cm]
+\fill[rougechamp!17] (-.16,-.95) rectangle (.01,.95);
+\draw[rougechamp,semithick,decorate,decoration={zigzag,amplitude=.65mm,segment length=2.3mm}] (-.16,-.95)--(-.16,.95);
+\draw[bleurep,thick] (.01,-.97)--(.01,.97);
+\foreach \y in {.18,.52}\draw[electron] (-1.84,\y) to[out=30,in=180] (-1.59,\y+.10) to[out=0,in=180] (-1.38,\y-.04) to[out=0,in=210] (-1.07,\y+.10);
+\node[pet,violetel,align=center] at (-1.48,-.38){ondes\\ultrasonores};
+\node[pet,bleurep,right,align=center] at (.20,.09){corps\\humain};
+\draw[champ] (-.88,-1.30) node[pet,below]{couche de gel}--(-.11,-.74);
+\end{tikzpicture}}{Le gel adapte les impédances afin de minimiser les réflexions.}
+\end{exemple}
+
+
+\section{Ondes planes stationnaires}\label{s:stationnaire}
+\subsection{Définition}\label{s:defstat}
+\cad{Une \textbf{onde plane stationnaire} est une onde plane, qui ne dépend que d’une seule coordonnée cartésienne, de la forme
+\[
+ P_1(x,t)=f(x)g(t),\qquad \vone(x,t)=\ux\,h(x)i(t).
+\]}
+Dans le chapitre précédent, on a obtenu la forme d’une onde stationnaire à une dimension~:
+\imp{4}{P_1(x,t)=A\cos(\omega t-\varphi)\cos(kx-\psi),\qquad k=\frac{\omega}{c}.}
+D’après l’équation d’Euler linéarisée,
+\[
+ \mu_0\pd{v_1}{t}=-\pd{P_1}{x}=Ak\cos(\omega t-\varphi)\sin(kx-\psi),\qquad
+ v_1(x,t)=\frac{Ak}{\mu_0\omega}\sin(\omega t-\varphi)\sin(kx-\psi).
+\]
+\imp{1}{v_1(x,t)=\frac{A}{\mu_0c}\sin(\omega t-\varphi)\sin(kx-\psi).}
+\figs{\begin{scope}[x=1.38cm,y=.75cm]
+\foreach \p in {.55,1.30,2.05,2.80,3.55} \draw[thin,densely dashed,black!55] (\p,-1.42)--(\p,1.13);
+\node[pet,violetel,left] at (-.22,.60){\(P_1(x)\)};
+\node[pet,rougechamp,left] at (-.22,-.94){\(v_1(x)\)};
+\foreach \yo in {.60,-.94}\draw[axe] (-.10,\yo)--(4.53,\yo) node[right,pet]{\(x\)};
+\foreach \s in {-1,1}{
+ \draw[violetel,thick] plot[domain=.04:4.29,samples=90] (\x,{.60+\s*.42*sin(120*(\x-.55))});
+ \draw[vitesse] plot[domain=.04:4.29,samples=90] (\x,{-.94+\s*.42*cos(120*(\x-.55))});}
+\end{scope}}
+\begin{result}[3]Les variations de pression et de vitesse sont \textbf{en quadrature}, tant dans l’espace que dans le temps.\end{result}
+\subsection{Par réflexion totale d’une OPPH}\label{s:reftot}
+On considère les coefficients \(r_P\), \(r_v\), \(t_P\) et \(t_v\). La réflexion est totale (\(R=1\)) pour \(Z'\gg Z''\) ou \(Z'\ll Z''\).
+\begin{center}\begin{tabular}{c@{\hspace{10mm}}|@{\hspace{10mm}}c}
+\textbf{Cas \zone{1}~:} \(Z'\gg Z''\)&\textbf{Cas \zone{2}~:} \(Z'\ll Z''\)\\
+\acinterface{eau}{air}&\acinterface{air}{eau}\\
+\acbout{0}{extrémité ouverte}&\acbout{1}{extrémité fermée~: solide}\\
+\end{tabular}\end{center}
+\noindent\begin{minipage}{.48\linewidth}\imp{2}{r_P=-1,\qquad r_v=1.}\end{minipage}\hfill
+\begin{minipage}{.48\linewidth}\imp{2}{r_P=1,\qquad r_v=-1.}\end{minipage}
+\sstit{Cas 1~: \(Z'\gg Z''\)}
+Pour l’OPPH incidente et l’onde réfléchie, on a
+\[
+ P_{1i}(x,t)=A\cos(\omega t-kx),\qquad P_{1r}(x,t)=B\cos(\omega t+kx+\varphi).
+\]
+Or \(\displaystyle r_P=-1=\frac{B\cos(\omega t+\varphi)}{A\cos(\omega t)}\), donc \(-A\cos(\omega t)=B\cos(\omega t+\varphi)\).
+On en déduit \(B=-A\) et \(\varphi=0\). Il vient
+\[
+ P_1(x,t)=P_{1i}(x,t)+P_{1r}(x,t)=A\,[\cos(\omega t-kx)-\cos(\omega t+kx)] .
+\]
+\bmath{P_1(x,t)=2A\sin(\omega t)\sin(kx).}
+En particulier, \(P_1(0,t)=0\).
+\begin{result}[4]Lorsque \(Z''\ll Z'\), on a un \textbf{nœud de pression} en \(x=0\), donc un \textbf{ventre de vitesse} en \(x=0\).\end{result}
+En effet, \(r_P=-1\) et \(r_v=1\)~: les pressions se compensent pour former un nœud et les vitesses s’ajoutent pour former un ventre.
+\fig{\acquadrature{1}}
+On a
+\[
+ \mu_0\pd{v_1}{t}=-\pd{P_1}{x}=-2Ak\sin(\omega t)\cos(kx),\qquad
+ v_1(x,t)=\frac{2Ak}{\mu_0\omega}\cos(\omega t)\cos(kx).
+\]
+\bmath{v_1(x,t)=\frac{2A}{\mu_0c}\cos(\omega t)\cos(kx).}
+\sstit{Cas 2~: \(Z'\ll Z''\)}
+Par rapport au cas 1, les rôles de \(v_1\) et de \(P_1\) s’échangent. Par le même raisonnement,
+\imp{3}{v_1(x,t)=2B\sin(\omega t)\sin(kx).}
+D’après \(\displaystyle\mu_0\pd{v_1}{t}=-\pd{P_1}{x}\), on trouve
+\imp{3}{P_1(x,t)=2B\mu_0c\cos(\omega t)\cos(kx).}
+\begin{result}[3]Lorsque \(Z''\gg Z'\), on a un \textbf{nœud de vitesse} en \(x=0\) et un \textbf{ventre de pression} en \(x=0\).\end{result}
+\fig{\acquadrature{2}}
+
+
+\subsection{Cavités résonantes}\label{s:cavites}
+On considère deux types de cavités~:
+\begin{center}\begin{tabular}{c@{\hspace{12mm}}|@{\hspace{12mm}}c}
+\textbf{Cavité symétrique}&\textbf{Cavité mixte}\\
+\actube{0}{0}&\actube{1}{0}\\
+\actube{1}{1}&\actube{0}{1}
+\end{tabular}\end{center}
+On cherche une solution de l’équation de d’Alembert avec les conditions aux limites~: il s’agit de rechercher les \textbf{modes propres}.
+\sstit{Cavité symétrique ouverte-ouverte}
+\deuxcol{.35}{\actube{0}{0}}{On cherche une solution sous forme d’onde stationnaire~:}
+\[
+ P_1(x,t)=A\cos(\omega t+\varphi)\cos(kx-\psi).
+\]
+Les conditions aux limites donnent \(P_1(0,t)=P(L,t)\). On écrit successivement
+\[
+ P_1(0,t)=0\ \Longrightarrow\ \psi=\pm\frac{\pi}{2},\qquad
+ P_1(L,t)=0\ \Longrightarrow\ \sin(kL)=0.
+\]
+Par conséquent, \(kL=n\pi\), avec \(n\in\mathbb N\). On obtient
+\imp{4}{\begin{aligned}
+ k_n&=\frac{n\pi}{L},&\omega_n&=\frac{n\pi c}{L},\\
+ L&=\frac{n\lambda_n}{2},& f_n&=\frac{nc}{2L}.
+ \end{aligned}}
+\begin{center}
+{\small\aclegh}\\[1mm]
+\acmode{0}{1}{}{\lambda/2}\\
+\acmode{0}{2}{}{\lambda}\\
+\acmode{0}{3}{}{3\lambda/2}
+\end{center}
+\begin{exemple}\examtitle{Exemple~: instrument de musique}
+\deuxcol{.45}{\begin{tikzpicture}[x=.87cm,y=.76cm]
+\draw[trait] (-.80,.34)--(1.33,.34) (-.80,-.34)--(1.33,-.34);
+\foreach \y in {-.18,0,.18} \draw[fleche,bleurep] (-1.36,\y)--(-.91,\y);
+\node[pet,bleurep,left] at (-1.42,0){souffle};
+\draw (-.01+1.68,-.08)--(1.84,-.23)--(2.02,-.05) (1.84,-.23)--(1.84,-.64);
+\node[pet,below] at (1.83,-.65){micro};
+\end{tikzpicture}}{\begin{tikzpicture}[x=1.02cm,y=.71cm]
+\draw[axe] (0,-.02)--(0,2.02);\draw[axe] (-.12,0)--(3.92,0) node[right,pet]{\(f\)};
+\draw[rougechamp,dashed] (0,1.78)--(3.49,0);
+\foreach \i/\q in {1/c,2/2c,3/3c,4/4c}{\draw[rougechamp,thick] (.78*\i,0)--(.78*\i,{1.78*(1-.78*\i/3.49)}); \node[pet,below] at (.78*\i,-.06){\(\frac{\q}{2L}\)};}
+\end{tikzpicture}}
+Une note a trois caractéristiques~:
+\begin{itemize}
+\item la hauteur, \(\frac{c}{2L}\)~;
+\item le timbre, donné par les coefficients \(\{C_n\}\)~;
+\item l’intensité sonore.
+\end{itemize}
+\end{exemple}
+\begin{exemple}\examtitle{Expérience~: tube de Rijke (thermoacoustique)}
+\figs{\begin{scope}[x=.90cm,y=.77cm]
+\begin{scope}[shift={(-2.87,-.37)},rotate=26]
+ \draw[trait] (0,-.25)--(2.20,-.25) (0,.25)--(2.20,.25);
+ \draw[rougechamp,densely dashed,thick] (.41,-.25)--(.41,.25);
+ \coordinate (gril) at (.41,0);
+\end{scope}
+\draw[champ] (-3.38,-.75) node[pet,below]{grille chauffée}--(gril);
+\draw[fleche,bleurep] (-.05,.17)--(.88,.17);
+\draw[trait] (1.55,-.84)--(1.55,1.32) (1.99,-.84)--(1.99,1.32);
+\draw[densely dashed] (1.55,-.51)--(1.99,-.51);
+\draw[champ] (1.77,-.32)--(1.77,.98);
+\node[pet,rougechamp,right,align=left] at (2.12,.63){convection\\d’air chaud};
+\node[pet,bleurep,right] at (2.12,-.20){\(\longrightarrow\) son};
+\end{scope}}
+\textbf{Résultats~:} \(f_0=350\unit{Hz}\) et \(L=50\unit{cm}\), d’où \(c=350\unit{m\,s^{-1}}\).
+\end{exemple}
+\sstit{Cavité symétrique fermée-fermée}
+On utilise cette modélisation pour les caisses et pour des expériences de physique (tube de Kundt). On retrouve
+\bmath{\begin{aligned}
+ k_n&=\frac{n\pi}{L},&\omega_n&=\frac{n\pi c}{L},\\
+ L&=\frac{n\lambda_n}{2},& f_n&=\frac{nc}{2L}.
+ \end{aligned}}
+Les rôles de \(v_1\) et de \(P_1\) sont inversés.
+\sstit{Cavité mixte}
+\deuxcol{.35}{\actube{1}{0}}{Les conditions aux limites imposent un nœud de pression en \(x=L\) et un nœud de vitesse en \(x=0\). On pose}
+\[
+ v_1(x,t)=A\cos(\omega t-\varphi)\cos(kx-\psi).
+\]
+La condition \(v_1(0,t)=0\) donne \(\psi=\pm\pi/2\), d’où
+\[
+ v_1(x,t)=A\cos(\omega t-\varphi)\sin(kx).
+\]
+En \(x=L\), on a un nœud de pression. On utilise \(\displaystyle\mu_0\pd{v_1}{t}=-\pd{P_1}{x}\).
+\textbf{On n’utilise pas d’impédance acoustique pour des ondes stationnaires~: cette impédance concerne uniquement les OPP.}
+\[
+ \begin{aligned}
+ \pd{P_1}{x}&=\mu_0\omega A\sin(\omega t-\varphi)\sin(kx),\\
+ P_1(x,t)&=-\frac{\mu_0\omega A}{k}\sin(\omega t-\varphi)\cos(kx),\\
+ P_1(x,t)&=-\mu_0cA\sin(\omega t-\varphi)\cos(kx).
+ \end{aligned}
+\]
+La condition \(P_1(L,t)=0\) donne \(\cos(kL)=0\), donc \(k_nL=(2n-1)\pi/2\).
+\imp{4}{\begin{aligned}
+ k_n&=(2n-1)\frac{\pi}{2L},&\omega_n&=(2n-1)\frac{\pi c}{2L},\\
+ L&=(2n-1)\frac{\lambda_n}{4},& f_n&=(2n-1)\frac{c}{4L}.
+ \end{aligned}}
+\deuxcol{.45}{\begin{tikzpicture}[x=1.17cm,y=1.53cm]
+\draw[trait] (1.39,.33)--(-1.16,.33)--(-1.16,-.33)--(1.39,-.33);
+\draw[axe] (-1.59,0)--(1.80,0) node[right,pet]{\(x\)};
+\node[pet,below right] at (-1.10,-.025){\scriptsize \(0\)};\node[pet,below left] at (1.33,-.025){\scriptsize \(L\)};
+\draw (1.50,-.44)--(1.66,-.59)--(1.82,-.43) (1.66,-.59)--(1.66,-.85);
+\node[pet,right] at (1.74,-.80){micro};
+\end{tikzpicture}}{\begin{tikzpicture}[x=1.01cm,y=.71cm]
+\draw[axe] (0,-.02)--(0,2.03);\draw[axe] (-.09,0)--(4.35,0) node[right,pet]{\(f\)};
+\draw[rougechamp,dashed] (0,1.66)--(4.06,0);
+\foreach \i in {1,...,7}{\draw (.54*\i,-.045)--(.54*\i,.045);}
+\foreach \i/\q in {1/c,3/3c,5/5c,7/7c}{\draw[rougechamp,thick] (.54*\i,0)--(.54*\i,{1.66*(1-.54*\i/4.06)}); \node[pet,below] at (.54*\i,-.06){\(\frac{\q}{4L}\)};}
+\end{tikzpicture}}
+On ne voit que les harmoniques impairs.
+\begin{center}
+{\small\aclegh}\\[1mm]
+\acmode{1}{1}{(premier harmonique)}{\lambda/4}\\
+\acmode{1}{2}{(troisième harmonique)}{3\lambda/4}\\
+\acmode{1}{3}{(cinquième harmonique)}{5\lambda/4}
+\end{center}
+\begin{exemple}\examtitle{Expérience~: tuyau dans l’eau}
+On observe des résonances pour les longueurs suivantes~:
+\figs{\begin{scope}[x=1.05cm,y=.72cm]
+\foreach \i/\h/\q in {0/.34/{\lambda/4},1/.83/{3\lambda/4},2/1.26/{5\lambda/4}}{
+ \begin{scope}[xshift=\i*4.05cm]
+ \fill[blue!6] (0,-.91) rectangle (2.18,0);
+ \draw[bleurep,semithick] (0,.32)--(0,-.91)--(2.18,-.91)--(2.18,.32);
+ \draw[bleurep,thin] plot[domain=0:2.18,samples=42] (\x,{.035*sin(460*\x)});
+ \draw[trait] (.84,-.65)--(.84,\h) (1.11,-.65)--(1.11,\h);
+ \draw[cote,violetel] (1.46,0)--(1.46,\h) node[midway,right=2pt,pet]{\(\q\)};
+ \end{scope}}
+ \draw[fleche,bleurep] (2.66,-.22)--(3.24,-.22);
+ \draw[fleche,bleurep] (6.51,-.22)--(7.10,-.22);
+\end{scope}}
+\end{exemple}
+\begin{exemple}\examtitle{Expérience~: tuyau d’eau chaude}
+\figs{\begin{scope}[x=.95cm,y=.76cm]
+\foreach \pos in {-2.15,2.15}{\begin{scope}[xshift=\pos cm]
+\fill[blue!7] (-.27,-.67) rectangle (.27,.56);
+\draw[trait] (-.27,.90)--(-.27,-.67)--(.27,-.67)--(.27,.90);
+\draw[bleurep] (-.27,.56)--(.27,.56);\draw (-.44,-.70)--(.47,-.70);
+\end{scope}}
+\foreach \x/\y/\r in {-.13/-.47/.05,.06/-.39/.06,-.04/-.20/.04,.14/-.12/.05,-.13/.02/.04,.04/.09/.05,-.07/.23/.055,.12/.36/.035}
+ \draw[bleurep,thin] (-2.15+\x,\y) circle(\r);
+\draw[fleche,bleurep] (-.80,.10)--(.80,.10);
+\node[pet,below,align=center] at (-2.15,-.82){eau chaude avec beaucoup\\de bulles d’air};
+\node[pet,below,align=center] at (2.15,-.82){eau froide après le\\départ des bulles d’air};
+\end{scope}}
+Les bulles d’air diminuent la célérité effective~: le son est plus grave dans l’eau chaude et plus aigu dans l’eau froide, une fois les bulles échappées.
+\end{exemple}
+\sstit{Tableau récapitulatif}
+\begin{center}\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{l|c|c|c}
+ & Fréquence fondamentale & Harmoniques & Longueur\\ \hline
+ Tuyau symétrique & \(c/(2L)\)& Tous & \(L=n\lambda_n/2\)\\
+ Tuyau mixte & \(c/(4L)\)& Impairs & \(L=(2n-1)\lambda_n/4\)
+\end{tabular}\end{center}
+
+
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\subsection{Aspects énergétiques}\label{s:estat}
+\[
+ P_1(x,t)=A\cos(\omega t-\varphi)\cos(kx-\psi),\qquad
+ v_1(x,t)=\frac{A}{\mu_0c}\sin(\omega t-\varphi)\sin(kx-\psi)
+\]
+et \(\vec\Pi=P_1(x,t)v_1(x,t)\ux\).
+\figs{\begin{scope}[x=1.28cm,y=.73cm]
+\draw[axe] (-.40,0)--(5.41,0) node[right,pet]{\(x\)};
+\foreach \p in {0,1.50,3.00} \draw[rougechamp,densely dashed] (\p,-.99)--(\p,.93);
+\foreach \p in {.75,2.25,3.75} \draw[vertcour,densely dashed] (\p,-.98)--(\p,.94);
+\foreach \s in {-1,1}{
+ \draw[vitesse] plot[domain=-.18:4.50,samples=105] (\x,{\s*.54*sin(120*\x)});
+ \draw[vertcour,thick] plot[domain=-.18:4.50,samples=105] (\x,{\s*.54*cos(120*\x)});}
+\node[pet,vertcour,above] at (.75,.95){\(P_1=0\)};
+\node[pet,rougechamp,below] at (0,-1.0){\(v_1=0\)};
+\draw[cote] (1.50,-1.05)--(2.25,-1.05) node[pet,midway,below]{\(\lambda/4\)};
+\draw[vertcour,thick] (4.66,.56)--++(.58,0) node[pet,right=2pt]{\(P_1(x,t)\)};
+\draw[vitesse] (4.66,-.56)--++(.58,0) node[pet,right=2pt]{\(v_1(x,t)\)};
+\end{scope}}
+\begin{result}[4]L’énergie sonore est confinée entre les plans \(v_1=0\) ou \(P_1=0\). Il n’y a pas de transport d’énergie à travers ces plans.\end{result}
+\[
+ \vec\Pi=\frac{A^2}{\mu_0c}\cos(\omega t-\varphi)\sin(\omega t-\varphi)
+ \cos(kx-\psi)\sin(kx-\psi)\ux .
+\]
+\begin{result}[3]\[\av{\vec\Pi}=\vec 0.\]
+En moyenne, une onde stationnaire sonore ne transporte aucune énergie.
+\end{result}
+Par ailleurs,
+\[
+ \begin{aligned}
+ e&=\tfrac12\mu_0v_1^2+\tfrac12\chi_S P_1^2\\
+ &=\frac12\mu_0\frac{A^2}{\mu_0^2c^2}\sin^2(\omega t-\varphi)\sin^2(kx-\psi)
+ +\frac12\chi_S A^2\cos^2(\omega t-\varphi)\cos^2(kx-\psi).
+ \end{aligned}
+\]
+\begin{cadre}\textbf{Densité volumique d’énergie sonore}
+\[
+ e=\frac12\chi_S A^2\left[
+ \sin^2(\omega t-\varphi)\sin^2(kx-\psi)+\cos^2(\omega t-\varphi)\cos^2(kx-\psi)\right].
+\]
+\end{cadre}
+\[ \text{En moyenne temporelle~:}\quad
+ \av e_{\rm temps}=\frac12\chi_S A^2\left[\frac{\sin^2(kx-\psi)+\cos^2(kx-\psi)}{2}\right].
+\]
+\begin{result}[2]
+\[ \av e_{\rm temps}=\frac14\chi_S A^2. \]
+La densité volumique d’énergie sonore est uniforme en moyenne temporelle.
+\end{result}
+\end{document}

@@ -2102,6 +2102,9 @@ Pour un système de $N$ oscillateurs couplés
         \item L'angle que fait la corde avec l'horizontale est petit
     \end{enumerate}
     pour une tension $T$ dans la corde, $c = \sqrt{\frac{T}{\mu_L}}$
+    \begin{itemize}
+        \item{} [HP] Impédance - $ Z\dot{s}(x, t) = - T_y(x,t)$. Pour une OPP dans le sens de $x$ croissante, $Z = \frac{T}{c}$
+    \end{itemize}
     \item Les ondes mécaniques se propagent d'autant plus vite que le milieu est plus raid et moins inert
 \end{itemize}
 
@@ -2195,35 +2198,13 @@ En régime forcé
     \item Résonance si $\sin(kL) = 0 \iff \omega$ d'excitation est égale à une des pulsations propres
 \end{itemize}
 
-\subsubsection{Réflexion et transmission}
-
-On considère une onde connue $s_i(x, t)$ incidente sur une frontière entre 2 cordes accrochées (dont les célérités sont $c_1 \et c_2$). On a les ondes réfléchie $s_r(x, t)$ et transmise $s_t(x, t)$
-
-\begin{itemize}
-    \item Pour $x<0, s(x, t) = s_i(x, t) + s_r(x, t)$.
-    \item Pour $x>0, s(x, t) = s_t(x, t)$
-    \item Équation cinématique - $s(0^-, t) = s(0^+, t)$
-    \item Équation dynamique - $\vec{T}_1(0^-,t) = \vec{T}_2(0^+, t)$
-    \begin{itemize}
-        \item La tension est constante entre les 2 cordes
-        \item $\frac{\partial s}{\partial x}(0^-, t) = \frac{\partial s}{\partial x}(0^+, t)$
-    \end{itemize}
-    \item{} [HP] Impédance d'une corde - $ Z\dot{s}(x, t) = - T_y(x,t)$
-    \begin{itemize}
-        \item Pour une OPP dans le sens de $x$ croissante, $Z = \frac{T}{c}$
-    \end{itemize}
-    \item Coefficient de réflexion - $r_s = \frac{s_r(0^-, t)}{s_i(0^-, t)} = \frac{c_2-c_1}{c_2+c_1} = \frac{Z_1 - Z_2}{Z_1 + Z_2}$
-    \item Coefficient de transmission - $t_s = \frac{s_t(0^+, t)}{s_i(0^-, t)} = \frac{2Z_1}{Z_1+Z_2}$
-    \item Adaptation d'impédance - si $Z_1 = Z_2$, il n'y a pas de réflexion et toute l'onde incidente et tranmise
-    \item Cas limite $Z_2 \gg Z_1$, on a $r_y = -1 \et t_y = 0$ - modélisation d'une corde fixé au mur - pas de transmission et réflexion totale avec changement de signe
-    \item Cas limite $Z_2 \ll Z_1$, on a $r_y = 1 \et t_y = 2$ - modélisation d'une corde d'extrémité libre - réflexion totale sans changement de signe
-\end{itemize}
-
 \section{Ondes acoustiques}
 
 \subsection{Modélisation}
 
-\[ P(M,t) = P_0 + P_1(M, t), \vec{v}(M, t) = \vec{v_1}(M, t), \mu = \mu_0 + \mu_1(M, t) \]
+\[ P(M,t) = P_0 + P_1(M, t)\]
+\[ \vec{v}(M, t) = \vec{v_1}(M, t) \]
+\[ \mu = \mu_0 + \mu_1(M, t) \]
 
 \begin{itemize}
     \item Ondes acoustique correspond à un écoulement parfait (non-incompressible)
@@ -2232,8 +2213,8 @@ On considère une onde connue $s_i(x, t)$ incidente sur une frontière entre 2 c
     \item 5 inconnues - 5 équations
     \begin{enumerate}
         \item Équation d'Euler (3 équations) - $\mu_0 \frac{\partial \vec{v_1}}{\partial t} = -\grad P_1$
-        \item Conservation de la masse - $\frac{\partial \mu_1}{\partial t} + \mu_0 \div(\vec{v_1}) = 0$
-        \item Équation thermodynamique - $\mu_0 \chi_S \frac{\partial P_1}{\partial t} = \frac{\partial mu_1}{\partial t}$
+        \item Conservation de la masse - $\frac{\partial \mu_1}{\partial t} + \mu_0 \,\text{div}(\vec{v_1}) = 0$
+        \item Équation thermodynamique - $\mu_0 \chi_S \frac{\partial P_1}{\partial t} = \frac{\partial \mu_1}{\partial t}$
     \end{enumerate}
 \end{itemize}
 
@@ -2245,6 +2226,109 @@ On obtient les équation de propagation
 \begin{itemize}
     \item Célérité du son - $c = \frac{1}{\sqrt{\mu_0 \chi_S}}$ - d'autant pus grande que le milieu est moins dense et moins compressible
     \item Pour un gaz parfait, $c = \sqrt{\frac{\gamma RT}{M}}$
+\end{itemize}
+
+\subsection{Bilan énergétique}
+
+\[ \frac{\partial}{\partial t} \left( \frac{1}{2} \mu_0 v_1^2 + \frac{1}{2} \chi_S P_1^2 \right) + \text{div}(P_1 \vec{v_1}) \]
+
+\begin{itemize}
+    \item $\frac{1}{2}\mu_0 \vec{v_1}^2$ l'énergie cinétique volumique associée à l'écoulement
+    \item $\frac{1}{2} \chi_S P_1^2$ l'énergie potentielle volumique associée à la surpression
+    \item $\vec{\Pi} = P_1 \vec{v_1}$ la puissance par unité de surface transférée par l'onde sonore
+\end{itemize}
+
+\subsection{Ondes planes progressives}
+
+\begin{itemize}
+    \item Onde plane - un champ scalaire qui ne dépend qu'une seule coordonnée (quitte à choisir judicieusement la base)
+    \begin{itemize}
+        \item Toute onde sonore plane est longitudinale
+    \end{itemize}
+    \item Onde plane progressive
+    \begin{itemize} 
+        \item $s(M, t) = f(\vec{u}\cdot \overrightarrow{OM} - ct) \ou f(t - \frac{\vec{u}\cdot \overrightarrow{OM}}{c})$
+        \item $\vec{v_1} = g(\vec{u}\cdot \overrightarrow{OM} - ct) \vec{u} \ou g(t - \frac{\vec{u}\cdot \overrightarrow{OM}}{c}) \vec{u}$
+    \end{itemize}
+    \item Onde plane progressive harmonique (dans le sense de $\vec{u}$)
+    \begin{itemize}
+        \item $P_1 = A \cos (\omega t - \vec{k}\cdot\overrightarrow{OM} + \phi)$
+        \item $\vec{v_1} = \frac{A}{\mu_0 c} \cos (\omega t - \vec{k}\cdot \overrightarrow{OM} + \phi) \vec{u}$
+        \item $\vec{k} = \frac{\omega}{c}\vec{u}$
+        \item Il est souvent utile de passer en notation complexe pour la facilité de calcul
+    \end{itemize}
+    \item Toute solution de l'équation de d'Alembert à 3 dimensions est une superposition d'ondes planes progressives qui couvrent toute l'espace
+    \item Impédance acoustique - $Z_a = \frac{P_1}{v_1} = \mu_0 c = \sqrt{\frac{\mu_0}{\chi_S}}$ indépendant du point M et du temps pour une OPP
+    \item Dans une OPP, il y a équirepartition de l'énergie sonore entre l'énergie cinétique et l'énergie potentielle, l'énergie mécanique volumique $e = \frac{\mu_0}{v_1^2}$
+    \begin{itemize}
+        \item $\vec{\Pi} = ce\vec{u}$
+    \end{itemize}
+\end{itemize}
+
+\subsection{Ondes sphériques harmoniques}
+
+Pour une onde propageant d'un centre $O$ dans un espace infini.
+
+\[ P_1(r,t) = \frac{A}{r}\cos(\omega t - kr + \phi) \]
+\[ \vec{v_1}(r,t) = \frac{A}{\mu_0 \omega} \left( \frac{1}{r^2}\sin(\omega t -kr + \phi) + \frac{k}{r}\cos(\omega t -kr + \phi) \right) \]
+
+\begin{itemize}
+    \item Le terme du champ lointain (en $\frac{1}{r}$) domine si $r \gg \frac{\lambda}{2\pi}$
+    \item Le terme du champ proche (en $\frac{1}{r^2}$) domine si $r \ll \frac{\lambda}{2\pi}$
+    \item Pour le terme du champ lointain, les champs de vitesse et de pression sont proportionnels
+    \item $\langle \vec{\Pi} \rangle = \frac{kA^2}{2\mu_0 \omega r^2} \vec{e_r}$ - seul le terme du champ lointain contribue à la propagation de l'énergie sonore
+\end{itemize}
+
+\subsection{Intensité sonore}
+
+\[ I_{\text{dB}} = 10\log \frac{I}{I_0} \]
+
+\begin{itemize}
+    \item $I_0 = 10^{-12} \text{ W m}^{-2}$ correspond au seuil d'audition à 4 kHz pour une oreille humaine moyenne
+    \item Une augmentation fois 10 de l'intensite (+10 dB) correspond à un doublement du volume perçu
+\end{itemize}
+
+\section{Réflexion et transmission}
+
+On considère une onde connue $s_i(x, t)$ incidente sur une frontière entre 2 milieux (dont les impédances $Z' \et Z''$). On a les ondes réfléchie $s_r(x, t)$ et transmise $s_t(x, t)$
+
+\begin{itemize}
+    \item Coefficient de réflexion - $r_s = \frac{s_r(0^-, t)}{s_i(0^-, t)}$
+    \item Coefficient de transmission - $t_s = \frac{s_t(0^+, t)}{s_i(0^-, t)}$
+    \item Pour $x<0, s(x, t) = s_i(x, t) + s_r(x, t)$.
+    \item Pour $x>0, s(x, t) = s_t(x, t)$
+    \item Équation cinématique - $s(0^-, t) = s(0^+, t)$ donc $s_i(0^-, t) + s_r(0^-, t) = s_t(0^+, t)$
+    \item Équation dynamique
+    \begin{itemize}
+        \item Pour une corde, la tension est constante, $\vec{T}_1(0^-,t) = \vec{T}_2(0^+, t)$ donc $\frac{\partial s}{\partial x}(0^-, t) = \frac{\partial s}{\partial x}(0^+, t)$
+        \item Pour une onde acoustique, continuité de pression, donc $P_1(0^-, t) = P_1(0^+, t)$
+    \end{itemize}
+\end{itemize}
+
+\subsection{Réflexion et transmission d'une onde acoustique}
+
+\[ r_P = \frac{Z'' - Z'}{Z' + Z''} = -r_v \]
+\[ t_P = \frac{2Z''}{Z' + Z''} = \frac{Z''}{Z'}t_v \]
+\[ R = \left| \frac{\langle \vec{\Pi}_r(0^-, t)\cdot \vec{e_z} \rangle}{\langle \vec{\Pi}_i(0^-, t)\cdot \vec{e_z} \rangle} \right| = \frac{(Z'-Z'')^2}{(Z'+Z'')^2} \]
+\[ T = \frac{\langle \vec{\Pi}_t(0^+, t)\cdot \vec{e_z} \rangle}{\langle \vec{\Pi}_i(0^-, t)\cdot \vec{e_z} \rangle} = \frac{4Z'Z''}{(Z'+Z'')^2} \]
+
+\begin{itemize}
+    \item Pour une corde
+    \begin{itemize}
+        \item $r_y = \frac{Z' - Z''}{Z' + Z''}$
+        \item $t_y = \frac{2Z'}{Z' + Z''}$
+    \end{itemize}
+\end{itemize}
+
+\subsection{Cas particuliers}
+
+\begin{itemize}
+    \item Adaptation d'impédance - si $Z' = Z''$, il n'y a pas de réflexion et toute l'onde incidente et tranmise
+    \item Cas limite $Z'' \gg Z'$ ou $Z'' \ll Z'$, on a la refléxion totale
+    \begin{itemize}
+        \item La reflexion peut avoir lieu avec ou sans changement de signe
+        \item Dépend de l'ordre des milieux rencontrés
+    \end{itemize}
 \end{itemize}
 
 \section{Diffraction}
@@ -2395,7 +2479,37 @@ On cherche les 2 minimums de déviation (à gauche et à droite), pour obtenir $
     \item Calcul de période d'un oscillation quelconque - $T = 2 \int_{-x_0}^{x_0} \frac{1}{\dot{x}} \dx = 4 \int_{0}^{x_0} \frac{1}{\dot{x}} \dx$ [Intégration sur une demi-période / $\frac{1}{4}$-période avec $\dt = \frac{1}{\dot{x}} \dx$]
 \end{itemize}
 
-\section{Représentation complexe}
+\section{Analyse vectorielle}
+
+\subsection{Nabla en coordonnées cartésiennes}
+Ici, notations anglo-saxonnes
+
+\[ \nabla = \begin{pmatrix}
+    \frac{\partial}{\partial x} \vec{e_x} \\
+    \frac{\partial}{\partial y} \vec{e_y} \\
+    \frac{\partial}{\partial z} \vec{e_z} \\
+\end{pmatrix} \]
+
+\begin{itemize}
+    \item $\grad(u) = \nabla u$
+    \item $\text{div}(\vec{v}) = \nabla \cdot \vec{v}$
+    \item $\rot(\vec{v}) = \nabla \wedge \vec{v}$
+    \item $\Delta u = \nabla^2 u$
+    \item $\bgrad{b}v = (\vec{b}\cdot\nabla)\vec{v}$
+\end{itemize}
+
+\subsection{Identités}
+
+\begin{itemize}
+    \item $\text{div}(U \vec{a}) = U \text{div } \vec{a} + \vec{a} \cdot \grad U$
+    \item $\text{div}(\vec{a} \wedge \vec{b}) = \vec{b} \cdot \rot \vec{a} - \vec{a} \cdot \rot \vec{b}$
+    \item $\text{div}(\rot \vec{a}) = 0$
+    \item $\rot(\grad U) = \vec{0}$
+    \item $\rot(\rot \vec{a}) = \grad(\text{div}(\vec{a})) - \Delta \vec{a}$
+    \item $\bgrad{a}\vec{a} = \frac{1}{2}\grad a^2 + \rot \vec{a} \wedge \vec{a}$
+\end{itemize}
+
+\section{Notation complexe}
 Pour un signal $s(t) = A\cos{(\omega t + \phi)}$, on a la grandeur complexe 
 \[\underline{s}(t) = Ae^{j(\omega t + \phi)} = \underline{A}e^{j\omega t}\]
 \begin{enumerate}
@@ -2418,6 +2532,25 @@ Pour un signal $s(t) = A\cos{(\omega t + \phi)}$, on a la grandeur complexe
     \item Dérivation - $ \underline{\dot{s}}(t) = j\omega\underline{s}(t) = \omega e^{j\frac{\pi}{2}} \underline{s}(t) $ - La dérivée est en quadrature avance
     \item Intégration - $ \int \underline{s}(t) \text{ d}t = \frac{\underline{s}(t)}{j\omega} = \omega e^{-j\frac{\pi}{2}} \underline{s}(t) $ - La dérivée est en quadrature retard
 \end{enumerate}
+
+\subsection{Analyse vectorielle complexe}
+
+Pour $P(M, t) = P_0 \cos(\omega t - \vec{k}\cdot\overrightarrow{OM} + \phi) = \text{Re}(e^{j(\omega t - \vec{k}\cdot\overrightarrow{OM} + \phi)})$ un champ scalaire 
+
+\begin{itemize}
+    \item $\frac{\partial \underline{P}}{\partial t} = j\omega \underline{P}$
+    \item $\grad \underline{P} = -j\vec{k}\underline{P}$
+    \item $\Delta \underline{P} = -k^2 \underline{P}$
+\end{itemize}
+
+Pour $\vec{v}(M, t) = v_0 \cos(\omega t - \vec{k}\cdot\overrightarrow{OM} + \phi) \vec{u} = \text{Re}(e^{j(\omega t - \vec{k}\cdot\overrightarrow{OM} + \phi)})\vec{u}$ un champ vectoriel
+
+\begin{itemize}
+    \item $\frac{\partial \underline{\vec{v}}}{\partial t} = j\omega \underline{\vec{v}}$
+    \item $\text{div } \underline{\vec{v}} = -j\vec{k} \cdot \underline{\vec{v}}$
+    \item $\rot(\underline{\vec{v}}) = -j \vec{k} \wedge \underline{\vec{v}}$
+    \item $\Delta \underline{\vec{v}} = -k^2 \underline{\vec{v}}$
+\end{itemize}
 
 \subsection{Puissance complexe}
 
@@ -2512,36 +2645,6 @@ Pour une équation différentielle de 2nd ordre avec $f(t)$ sinusoïdal de pulsa
 \[ \Delta \omega = \frac{\omega_0}{Q} \]
 
 \noindent La relation $Q = \frac{\omega_0}{\Delta \omega}$ est très utile en TP. 
-
-\section{Analyse vectorielle}
-
-\subsection{Nabla en coordonnées cartésiennes}
-Ici, notations anglo-saxonnes
-
-\[ \nabla = \begin{pmatrix}
-    \frac{\partial}{\partial x} \vec{e_x} \\
-    \frac{\partial}{\partial y} \vec{e_y} \\
-    \frac{\partial}{\partial z} \vec{e_z} \\
-\end{pmatrix} \]
-
-\begin{itemize}
-    \item $\grad(u) = \nabla u$
-    \item $\text{div}(\vec{v}) = \nabla \cdot \vec{v}$
-    \item $\rot(\vec{v}) = \nabla \wedge \vec{v}$
-    \item $\Delta u = \nabla^2 u$
-    \item $\bgrad{b}v = (\vec{b}\cdot\nabla)\vec{v}$
-\end{itemize}
-
-\subsection{Identités}
-
-\begin{itemize}
-    \item $\text{div}(U \vec{a}) = U \text{div } \vec{a} + \vec{a} \cdot \grad U$
-    \item $\text{div}(\vec{a} \wedge \vec{b}) = \vec{b} \cdot \rot \vec{a} - \vec{a} \cdot \rot \vec{b}$
-    \item $\text{div}(\rot \vec{a}) = 0$
-    \item $\rot(\grad U) = \vec{0}$
-    \item $\rot(\rot \vec{a}) = \grad(\text{div}(\vec{a})) - \Delta \vec{a}$
-    \item $\bgrad{a}\vec{a} = \frac{1}{2}\grad a^2 + \rot \vec{a} \wedge \vec{a}$
-\end{itemize}
 
 \section{Approximations}
 \begin{itemize}

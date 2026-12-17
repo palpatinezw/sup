@@ -472,7 +472,6 @@ Tout élément de $F$ a un unique antécédent dans $E$ (injective et surjective
 \end{itemize}
 
 \subsubsection{Formules de duplication}
-Dérivable depuis les formules de base
 \begin{itemize}
     \item $ \sin{(2a)} = 2\sin{a}\cos{a} $
     \item $ \cos{(2a)} = \cos^2{a} - \sin^2{a} = 2\cos^2{a} -1 = 1- 2\sin^2{a} $
@@ -498,13 +497,22 @@ Posons $ t=\tan{\frac{x}{2}} $. Avec
 [Démonstration - formules de duplication et relation $\tan^2+1=\sec^2$]
 
 \subsection{Équations trigonométriques}
-\subsubsection{Valeurs de l'égalité}
 Attention à la deuxième possibilité pour sin et cos
 \begin{itemize}
     \item $ \cos{a} = \cos{b} \iff (a \equiv b \msp [2\pi] \textit{ ou } a \equiv -b \msp [2\pi]) $
     \item $ \sin{a} = \sin{b} \iff (a \equiv b \msp [2\pi] \textit{ ou } a \equiv \pi-b \msp [2\pi]) $
     \item $ \tan{a} = \tan{b} \iff a \equiv b \msp [\pi] $
 \end{itemize}
+
+\subsubsection{Dérivation}
+
+\begin{itemize}
+    \item $\sin^{(k)}(x) = \sin(x + k\frac{\pi}{2})$
+    \item $\cos^{(k)}(x) = \cos(x + k\frac{\pi}{2})$
+\end{itemize}
+
+\clearpage
+
 \section{Fonctions de la variable réelle [sup 5] [sup 6]}
 
 \subsection{Étude d'une fonction}
@@ -1057,17 +1065,7 @@ Pour $f \in \mathcal{C}^{n}$
 \[ f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!} (x-a)^k + \underset{a}{o} ((x-a)^n) \]
 
 \subsubsection{DL usuels en $0$}
-\begin{itemize}
-    \item $e^x = 1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \dots = \sum_{k=0}^{n}\frac{x^k}{k!} + o(x^n)$
-    \item $\ch (x) = 1 + \frac{x^2}{2} + \dots = \sum_{k=0}^{n}\frac{x^{2k}}{(2k)!} + o(x^{2n})$
-    \item $\sh (x) = x + \frac{x^3}{6} + \dots = \sum_{k=0}^{n}\frac{x^{2k+1}}{(2k+1)!} + o(x^{2n+1})$
-    \item $\cos (x) = 1 - \frac{x^2}{2} + \dots = \sum_{k=0}^{n} (-1)^k \frac{x^{2k}}{(2k)!} + o(x^{2n})$
-    \item $\sin (x) = x - \frac{x^3}{6} + \dots = \sum_{k=0}^{n} (-1)^k \frac{x^{2k+1}}{(2k+1)!} + o(x^{2n+1})$
-    \item $\arctan(x) = x - \frac{x^3}{3} + \frac{x^5}{5} + \dots = \sum_{k=0}^{n} (-1)^k \frac{x^{2k+1}}{2k+1} + o(x^{2n+1})$
-    \item $\ln (1 - x) = - x - \frac{x^2}{2} - \frac{x^3}{3} + \dots = \sum_{k=0}^{n} (-\frac{x^k}{k}) + o(x^n)$
-    \item $(1+x)^\alpha = 1 + \alpha x + \frac{(\alpha)(\alpha - 1)}{2}x^2 + \dots = \sum_{k=0}^{n}\binom{\alpha}{k} x^k + o(x^n)$
-    \item $\frac{1}{1-x} = 1 + x + x^2 + \dots = \sum_{k=0}^{n} x^k + o(x^n)$
-\end{itemize}
+Voir Séries entières
 
 \subsection{Techniques de résolution}
 \subsubsection{DL d'un quotient}
@@ -1600,9 +1598,6 @@ Identifier une somme de Riemann permet de démontrer la convergence d'une suite 
     \item{} [Classique] `Dérivation' de la serie géométrique - pour $|q| < 1$, $\sum_{0}^{+\infty} kq^{k-1} = \frac{1}{(1-q)^2}$ [Démonstration - Calculer $(1-q)\sum_{0}^{n} kq^k$ avec un pseudo-téléscopage]
 \end{itemize}
 
-\subsubsection{Série exponentielle}
-\[ \sum_{n=0}^{+\infty} \frac{z^n}{n!} = e^z \]
-
 \begin{itemize}
     \item La somme commence à $n = 0$
 \end{itemize}
@@ -1761,6 +1756,18 @@ Pour $R_a = \rcv\left(\sum a_nz^n\right), R_b = \rcv\left(\sum b_nz^n\right)$
     \item Si $R>0$, $\sum a_nz_n$ admet un DL en 0 $\forall p \in \mathbb{N}$ - $\sum_{n=0}^{+\infty} a_nz^n = \sum_{n=0}^{p} a_nz^n + o(z^p)$
 \end{itemize}
 
+\subsection{Régularité}
+
+Pour $f(t) = \sum_{n=0}^{+\infty} a_nz^n$ de $\rcv = R$
+
+\begin{itemize}
+    \item Série dérivée - $\sum (n+1)a_{n+1}z^n$ ($\rcv$ de la série dérivée $= R$)
+    \item Intégration terme à terme sur $\mathopen{]}-R, R\mathclose{[}$ - $\int_{0}^{x} f(t) \dt = \sum_{n=0}^{+\infty} \frac{a_n}{n+1}t^{n+1}$
+    \item Dérivation terme à terme sur $\mathopen{]}-R, R\mathclose{[}$ - $f'(t) = \sum_{n=1}^{+\infty} na_n t^{n-1}$
+    \item Série de Taylor - $\sum \frac{f^{n}(0)}{n!}x^n$
+    \item On peut chercher un DSE avec la série de Taylor à l'aide du formule de Taylor ou l'inégalité de Taylor-Lagrange
+\end{itemize}
+
 \subsection{Développement en série entière}
 
 \begin{itemize}
@@ -1771,20 +1778,64 @@ Pour $R_a = \rcv\left(\sum a_nz^n\right), R_b = \rcv\left(\sum b_nz^n\right)$
     \item Intégrité des séries entières - si $fg = 0$ au voisinage de $0$ avec $f \et g$ les sommes des séries entières, $f=0 \ou g=0$
 \end{itemize}
 
-\subsection{Régularité}
+\subsubsection{Développements en séries entières usuels}
 
-Pour $f(t) = \sum_{n=0}^{+\infty} a_nz^n$ de $\rcv = R$
+\begin{center}
+    \renewcommand{\arraystretch}{1.7}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        $f$ & DL & DSE & Rayon \\
+        \hline
+        $e^x$ & $1 + x + \frac{x^2}{2} + \frac{x^3}{6} + \dots$ & $\sum_{k=0}^{+\infty} \frac{x^k}{k!}$ & $+\infty$ \\
+        \hline
+        $\ch (x)$ & $1 + \frac{x^2}{2} + \dots$ & $\sum_{k=0}^{+\infty}\frac{x^{2k}}{(2k)!}$ & $+\infty$ \\
+        \hline
+        $\sh (x)$ & $x + \frac{x^3}{6} + \dots$ & $\sum_{k=0}^{+\infty}\frac{x^{2k+1}}{(2k+1)!}$ & $+\infty$ \\
+        \hline
+        $\cos (x)$ & $1 - \frac{x^2}{2} + \dots$ & $\sum_{k=0}^{+\infty} (-1)^k \frac{x^{2k}}{(2k)!}$ & $+\infty$ \\
+        \hline
+        $\sin (x)$ & $x - \frac{x^3}{6} + \dots$ & $\sum_{k=0}^{n} (-1)^k \frac{x^{2k+1}}{(2k+1)!}$ & $+\infty$ \\
+        \hline
+        $\arctan(x)$ & $x - \frac{x^3}{3} + \frac{x^5}{5} + \dots$ & $\sum_{k=0}^{+\infty} (-1)^k \frac{x^{2k+1}}{2k+1}$ & $1$ \\
+        \hline
+        $\ln (1 - x)$ & $- x - \frac{x^2}{2} - \frac{x^3}{3} + \dots$ & $\sum_{k=0}^{+\infty} (-\frac{x^k}{k})$ & $1$ \\
+        \hline
+        $(1+x)^\alpha$ & $1 + \alpha x + \frac{(\alpha)(\alpha - 1)}{2}x^2 + \dots$ & $\sum_{k=0}^{+\infty}\binom{\alpha}{k} x^k$ & $\begin{cases}
+            +\infty & \text{si } \alpha \in \mathbb{N} \\
+            1 & \text{sinon}
+        \end{cases}$ \\
+        \hline
+        $\frac{1}{1-x}$ & $1 + x + x^2 + \dots$ & $\sum_{k=0}^{+\infty} x^k$ & $1$ \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\subsubsection{Méthode}
 
 \begin{itemize}
-    \item Série dérivée - $\sum (n+1)a_{n+1}z^n$ ($\rcv$ de la série dérivée $= R$)
-    \item Intégration terme à terme sur $\mathopen{]}-R, R\mathclose{[}$ - $\int_{0}^{x} f(t) \dt = \sum_{n=0}^{+\infty} \frac{a_n}{n+1}t^{n+1}$
-    \item Dérivation terme à terme sur $\mathopen{]}-R, R\mathclose{[}$ - $f'(t) = \sum_{n=1}^{+\infty} ba_n t^{n+1}$
-    \item Série de Taylor - $\sum \frac{f^{n}(0)}{n!}x^n$
+    \item Opérations algébriques - somme ou produit de Cauchy des DSEs connus (Pas de composition des DSEs)
+    \item Dérivation ou intégration - puis trouver le DSE par dérivation / intégration terme à terme
+    \item Équation différentielle
+    \begin{itemize}
+        \item Posons une série entière quelconque 
+        \item Trouver les conditions sur les coefficients, puis poser ce DSE par unicité du DSE
+        \item Vérifier que $\rcv > 0$ (pour que le DSE existe)
+    \end{itemize}
+\end{itemize}
+
+\subsection{Continuité radiale}
+
+Pour calculer $\sum a_n$ avec une SE
+
+\begin{itemize}
+    \item Si $\sum a_nz^n $ CVU, on peut évaluer directement en 1 (par continuité)
+    \item Théorème de la double limite sur $\sum a_n t^n $
+    \item{} [HP] Abel radiale - si $\sum a_n$ CV, $\underset{x\rightarrow1^-}{\lim} f(x) = f(1)$
 \end{itemize}
 
 \clearpage
 
-\chapter{Algèbre}
+\chapter{Algèbre linéaire}
 
 \section{Matrices et systèmes linéaires [sup 8]}
 \subsection{Systèmes linéaires}
@@ -2588,9 +2639,9 @@ On a les équivalences
 
 \clearpage
 
-\chapter{Géométrie}
+\chapter{Géométrie vectorielle}
 
-\section{Espaces préhilbertiens réels [sup 24, spé V]}
+\section{Espaces préhilbertiens réels [sup 24, spé IV, spé V]}
 \subsection{Définitions}
 \subsubsection{Produit scalaire}
 Toute forme bilinéaire, symétrique, définie et positive sur $E$. 
@@ -2601,7 +2652,7 @@ Toute forme bilinéaire, symétrique, définie et positive sur $E$.
     \item Définie - $\phi(x, x) = 0 \implies x = 0_E$
     \item Espace préhilbertien réel - un $\mathbb{R}$-espace vectoriel muni d'un produit scalaire
     \item Espace euclidien - espace préhilbertien réel de dimension fini 
-    \item Produit scalaire canonique sur $\mathbb{R}^n$ - $\langle X, Y \rangle = \sum x_k y_k$
+    \item Produit scalaire canonique sur $\mathbb{R}^n$ - $\langle X, Y \rangle = \sum x_k y_k = X^TY$
     \item Produit scalaire canonique sur $\mathcal{M}_{n, p}(\mathbb{R})$ - $\langle A, B \rangle = \text{Tr}(A^T B)$
     \item Sur $\mathcal{C}^0([a, b], \mathbb{R})$ - $\langle f, g \rangle = \int_{a}^{b} fg$
     \item Sur $\mathbb{R}[X]$ - $\langle P, Q \rangle = \int_{a}^{b} P(x)Q(x) \dx$
@@ -2676,7 +2727,13 @@ Pour $\| \cdot \|$ la norme associée à un produit scalaire
     \item $ \|x+y\|^2 = \|x\|^2 + 2\langle x, y \rangle + \|y\|^2 $
     \item $ \|x-y\|^2 = \|x\|^2 - 2\langle x, y \rangle + \|y\|^2 $
     \item $ \|x\|^2 - \|y\|^2 = \langle x+y, x-y \rangle $
-    \item $ \langle x, y \rangle = \frac{1}{4}(\|x+y\|^2 - \|x-y\|^2) $
+    \item Identités de polarisation
+    \begin{itemize}
+        \item $ \langle x, y \rangle = \frac{1}{4}(\|x+y\|^2 - \|x-y\|^2) $
+        \item $ \langle x, y \rangle = \frac{1}{2}(\|x+y\|^2 - \|x\|^2-\|y\|^2) $
+        \item $ \langle x, y \rangle = \frac{1}{2}(\|x\|^2+\|y\|^2 - \|x-y\|^2)$
+    \end{itemize}
+    \item Identité du parallélogramme - $\|x+y\|^2 + \|x-y\|^2 = 2(\|x\|^2 + \|y\|^2)$
 \end{itemize}
 
 \subsubsection{Théorème de Pythagore}
