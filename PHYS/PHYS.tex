@@ -239,6 +239,23 @@ L’appareil est modélisé par un diaphragme à l'entrée, un objectif juste de
     \item Profondeur de champ - les limites de netteté pour la mise au point sur un point $A$ fini (indiqué par $A_1$ et $A_2$ avec les rayons passant par les extrémités d'un pixel). Avec Descartes pour $\overline{OA'}$, $\overline{OA_1'}$ et $\overline{OA_2'}$, on exprime $\frac{\epsilon}{D}$. Pour $\epsilon \ll D$ (terme en $\epsilon^2$ négligé) et $f' \ll l$ ($ l - f' = l$), on a $\overline{A_1A_2}=\frac{2\epsilon l^2}{Df'} = 2\epsilon l^2\frac{N}{f'^2}$
 \end{itemize}
 
+\section{Diffraction}
+Pour un trou circulaire de diamètre $ D \lesssim \lambda $
+\[ \sin{\theta} \approx 1,22 \frac{\lambda}{D} \]
+
+\noindent
+Pour un réseau de diffraction avec un pas de réseau de $a$, le $p$-ième ordre:
+\[ \sin \theta - \sin \theta_i = p \frac{\lambda}{na} \]
+\noindent avec $n$ l'indice optique du milieu. Démonstration - avec différence de marche
+
+\subsection{Goniomètre}
+
+On peut étudier la déviation $D = \theta - \theta_i$ pour obtenir un minimum lorsque $ \theta = -\theta_i $ alors $ D_{\text{min}} = -2\theta_i = 2\theta $ \\
+
+On cherche les 2 minimums de déviation (à gauche et à droite), pour obtenir $D_{\text{min}} = \Delta \theta$. On a pour la diffraction du $n$-ième ordre,
+
+\[ \lambda = \frac{2n_{\text{milieu}}a}{n}\sin (\frac{D_{\text{min}}}{2}) \]
+
 \clearpage
 \chapter{[E] Électrocinétique}
 
@@ -1906,7 +1923,7 @@ Pour un écoulement parfait ($R_e$ très grand)
         \item $\mu_0\iint_{\Sigma} \vec{j}\cdot \dd^2\vec{S}$ - courant réel
         \item $\frac{1}{c^2}\iint_{\Sigma}\frac{\partial \vec{E}}{\partial t} \dd^2 \vec{S}$ - courant de déplacement
     \end{itemize}
-    \item Équations d'Alembert (de propagation)
+    \item Équations de d'Alembert (c.f. Ondes)
     \begin{itemize}
         \item $\Delta \vec{E} - \frac{1}{c^2}\frac{\partial^2\vec{E}}{\partial t} = 0$
         \item $\Delta \vec{B} - \frac{1}{c^2}\frac{\partial^2\vec{B}}{\partial t} = 0$
@@ -2265,6 +2282,17 @@ On obtient les équation de propagation
     \end{itemize}
 \end{itemize}
 
+\subsection{Ondes stationnaires}
+
+\begin{itemize}
+    \item Les champs de variations de pression et de vitesse sont en quadratures en variation spatiale et en variation temporelle
+    \item Pour une cavité symétrique, $k_n = \frac{n\pi}{L}, L = \frac{n \lambda}{2}$
+    \item Pour une cavité mixte, $k_n = (2n-1)\frac{\pi}{2L}, L = (2n-1)\frac{\lambda}{4}$ - il n'y a que des harmoniques impaires
+    \item L'énergie sonore est confinée entre les plans $v_1 = 0 \et P_1 = 0$ (espacé de $\frac{\lambda}{4}$) - il n'y a pas de transport d'énergie à travers ces plans
+    \item En moyenne, l'onde stationnaire sonore ne transport aucune énergie
+    \item Densité volumique d'énergie sonore en moyenne - $\langle e \rangle = \frac{1}{4}\chi_S A^2$
+\end{itemize}
+
 \subsection{Ondes sphériques harmoniques}
 
 Pour une onde propageant d'un centre $O$ dans un espace infini.
@@ -2331,24 +2359,33 @@ On considère une onde connue $s_i(x, t)$ incidente sur une frontière entre 2 m
     \end{itemize}
 \end{itemize}
 
-\section{Diffraction}
-Pour un trou circulaire de diamètre $ D \lesssim \lambda $
-\[ \sin{\theta} \approx 1,22 \frac{\lambda}{D} \]
+\section{Ondes électromagnétiques dans le vide}
 
-\noindent
-Pour un réseau de diffraction avec un pas de réseau de $a$, le $p$-ième ordre:
-\[ \sin \theta - \sin \theta_i = p \frac{\lambda}{na} \]
-\noindent avec $n$ l'indice optique du milieu. Démonstration - avec différence de marche
+\subsection{Propriétés}
 
-\subsection{Goniomètre}
+\begin{itemize}
+    \item Une OPP électromagnétique dans le vide est tranverse électrique et magnétique
+    \item $(\vec{u}, \vec{E}, \vec{B})$ forme un triède direct avec $B = \frac{E}{c}$
+    \item Plages de fréquences 10 à $10^22$ Hz
+    \item Spectre du visible - $\lambda = 400$ nm à $700$ nm
+\end{itemize}
 
-On peut étudier la déviation $D = \theta - \theta_i$ pour obtenir un minimum lorsque $ \theta = -\theta_i $ alors $ D_{\text{min}} = -2\theta_i = 2\theta $ \\
+\subsection{Propriétés des ondes polarisées}
 
-On cherche les 2 minimums de déviation (à gauche et à droite), pour obtenir $D_{\text{min}} = \Delta \theta$. On a pour la diffraction du $n$-ième ordre,
-
-\[ \lambda = \frac{2n_{\text{milieu}}a}{n}\sin (\frac{D_{\text{min}}}{2}) \]
-
-\clearpage
+\begin{itemize}
+    \item Direction de polarisation - direction du champ $\vec{E}$
+    \item Onde électromagnétique polarisée - la direction de $\vec{E}$ est non-aléatoire dans le temps
+    \item Une OPPH polarisée décrit dans le temps en un point donné une ellipse avec une période égale à celle de l'onde. 
+    \begin{itemize}
+        \item Elliptique gauche - $\vec{E}$ parcours l'ellipse dans le sens trigonométrique pour l'onde arrivant dans l'oeil de l'observateur
+        \item Elliptique droite - $\vec{E}$ parcours l'ellipse dans le sens horaire pour l'onde arrivant dans l'oeil de l'observateur
+    \end{itemize}
+    \item Si $E_x \et E_y$ en phase ou opposition de phase ($\phi = 0 \ou \phi = \pi$), polarisation rectilinge
+    \item Si $E_x \et E_y$ en quadrature de phase ($\phi = \pm \frac{\pi}{2}$), polarisation d'ellipse droite
+    \item Si en plus $E_x = E_y$, polarisation circulaire
+    \item Toute polarisation est la somme de deux polarisations rectilinges
+    \item Toute polarisation est la somme de deux polarisations circulaires
+\end{itemize}
 
 \chapter{[Q] Mécanique quantique}
 
